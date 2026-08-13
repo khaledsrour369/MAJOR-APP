@@ -82,6 +82,7 @@ const AR_TEXT = {
 };
 const UI = { en: { subtitle: "Daily Mission Log", streak: "Streak", date: "Date", language: "Language", todayOperation: "Today's Operation", objectives: "Objectives — Complete All Five", footer: "Tap a mission to expand it. Progress saves automatically on this device.", following: "Following today's suggested rotation.", switched: "Suggested rotation today: MAJOR {plan} (you switched manually).", add: "+ Add item", itemPlaceholder: "Type an exercise or task…", notePlaceholder: "Add a short focus tag…", markDone: "Mark item done", reference: "See reference images", remove: "Remove item", complete: "COMPLETE" }, ar: { subtitle: "سجل المهام اليومي", streak: "السلسلة", date: "التاريخ", language: "اللغة", todayOperation: "مهمة اليوم", objectives: "الأهداف — أكمل المهام الخمس", footer: "اضغط على المهمة لفتحها. يُحفظ تقدمك تلقائيًا على هذا الجهاز.", following: "تتبع دورة اليوم المقترحة.", switched: "الدورة المقترحة اليوم: MAJOR {plan} (تم التغيير يدويًا).", add: "+ إضافة عنصر", itemPlaceholder: "اكتب تمرينًا أو مهمة…", notePlaceholder: "أضف وسم تركيز قصير…", markDone: "وضع علامة تم", reference: "عرض صور مرجعية", remove: "حذف العنصر", complete: "مكتمل" } };
 const MISSION_ORDER = ["BF", "WL", "MA", "SW", "MF"], STORAGE_KEY = "major-app-data", LANG_KEY = "major-app-lang";
+const DATA_VERSION = "2026-08-13-001";
 let lang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en";
 let expanded = { BF: false, WL: false, MA: false, SW: false, MF: false };
 const t = (key) => UI[lang][key];
@@ -90,26 +91,24 @@ const titleFor = (code) => lang === "ar" ? AR_TITLES[code] : DEFAULT_PLANS.A[cod
 function loadData() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (_) {}
-  const plans = structuredClone(DEFAULT_PLANS);
-  if (saved?.plans) {
-    for (const planLetter of Object.keys(plans)) {
-      for (const code of Object.keys(plans[planLetter])) {
-        const savedMission = saved.plans[planLetter]?.[code];
-        if (savedMission) {
-          const hasRealItems = Array.isArray(savedMission.items) && savedMission.items.some((i) => i && i.trim());
-          plans[planLetter][code] = {
-            title: plans[planLetter][code].title,
-            note: savedMission.note || plans[planLetter][code].note,
-            items: hasRealItems ? savedMission.items : plans[planLetter][code].items,
-          };
-        }
-      }
-    }
+
+  // When the published app data changes, replace old device data with the
+  // current DEFAULT_PLANS. This prevents old/custom exercises from overriding
+  // the official plans for existing users or newly installed copies.
+  if (saved?.version !== DATA_VERSION) {
+    const freshState = { version: DATA_VERSION, plans: structuredClone(DEFAULT_PLANS), log: {} };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
+    return freshState;
   }
-  return { plans, log: (saved && saved.log) || {} };
+
+  return {
+    version: DATA_VERSION,
+    plans: structuredClone(DEFAULT_PLANS),
+    log: saved?.log || {}
+  };
 }
 let state = loadData();
-function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveData() { state.version = DATA_VERSION; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 function todayKey() { return new Date().toISOString().slice(0, 10); }
 function suggestedPlanForToday() { const days = Math.round((new Date(todayKey() + "T00:00:00") - new Date("2026-01-01T00:00:00")) / 86400000); return ["A", "B", "C"][(days % 3 + 3) % 3]; }
 function getTodayLog() { const key = todayKey(); return state.log[key] ||= { plan: suggestedPlanForToday(), itemsDone: {} }; }

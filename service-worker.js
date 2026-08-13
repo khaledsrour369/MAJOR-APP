@@ -1,4 +1,4 @@
-const CACHE_NAME = "major-app-v3";
+const CACHE_NAME = "major-app-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
