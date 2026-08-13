@@ -1,10 +1,10 @@
-const CACHE_NAME = "major-app-v5-20260813";
+const CACHE_NAME = "major-app-v6-20260813";
 
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=20260813-2",
-  "./script.js?v=20260813-2",
+  "./style.css?v=20260813-3",
+  "./script.js?v=20260813-3",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
