@@ -2,8 +2,7 @@
 const DEFAULT_PLANS = {
   A: {
     BF: { title: "Body Function Training", note: "", items: ["#FULL STRETCHES"] },
-    WL: { title: "Weight Lifting", note: "#UPPER LIMBS", items: [
-      "1: Barbell Overhead Press (4x8)",
+WL: { title: "Weight Lifting", note: "WL.MAJ", items: [      "1: Barbell Overhead Press (4x8)",
       "2: Barbell Bench Press (4x8)",
       "3: Pull-Ups (4xMax)",
       "4: Barbell Bent-Over Row (4x10)",
@@ -15,8 +14,7 @@ const DEFAULT_PLANS = {
   },
   B: {
     BF: { title: "Body Function Training", note: "", items: ["#HOT YOGA"] },
-    WL: { title: "Weight Lifting", note: "#TRUNK", items: [
-        "1: Hanging Leg Raises (3x15)",
+WL: { title: "Weight Lifting", note: "WL.MAJ", items: [        "1: Hanging Leg Raises (3x15)",
         "2: Weighted Plank (3x45s)",
         "3: Barbell Russian Twists (3x20)",
         "4: Dumbbell Side Bends (3x15 per side)",
@@ -30,8 +28,7 @@ const DEFAULT_PLANS = {
   },
   C: {
     BF: { title: "Body Function Training", note: "", items: ["#FLEXMOBILITY"] },
-    WL: { title: "Weight Lifting", note: "#LOWER LIMBS", items: [
-        "1: Barbell Back Squat (4x8)",
+WL: { title: "Weight Lifting", note: "WL.MAJ", items: [        "1: Barbell Back Squat (4x8)",
         "2: Barbell Romanian Deadlift (4x8)",
         "3: Barbell Walking Lunges (3x10 per leg)",
         "4: Barbell Hip Thrust (3x12)",
