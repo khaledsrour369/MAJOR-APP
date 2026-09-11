@@ -2,25 +2,25 @@
 const DEFAULT_PLANS = {
   A: {
     BF: { title: "Body Function Training", note: "", items: ["#FULL STRETCHES"] },
-WL: { title: "Weight Lifting", note: "WL.MAJ", items: [      "1: Barbell Overhead Press (4x8)",
-      "2: Barbell Bench Press (4x8)",
-      "3: Pull-Ups (4xMax)",
-      "4: Barbell Bent-Over Row (4x10)",
-      "5: Dumbbell Bicep Curl (3x12)",
-      "6: Barbell Close-Grip Bench Press (3x10)",
-      "7: Dumbbell Lateral Raise (3x15)"
+    WL: { title: "Weight Lifting", note: "#UPPER LIMBS", items: [
+      "1: Barbell Bench Press (2x6-10)",
+      "2: Incline Dumbbell Press (2x8-12)",
+      "3: Dumbbell Shoulder Press (2x6-10)",
+      "4: Dumbbell Lateral Raise (2x12-20)",
+      "5: Close-Grip Push-Ups (2x8-15)",
+      "6: Chair Dips (2x8-15)"
     ] },
     MA: { title: "Martial Arts", note: "", items: ["#ATTACK FOCUS"] }, SW: { title: "Side Weapon Training", note: "", items: ["#STICKS"] }, MF: { title: "Mindfulness & Meditation", note: "", items: ["SILENCE AND BREATH"] },
   },
   B: {
     BF: { title: "Body Function Training", note: "", items: ["#HOT YOGA"] },
-WL: { title: "Weight Lifting", note: "WL.MAJ", items: [        "1: Hanging Leg Raises (3x15)",
-        "2: Weighted Plank (3x45s)",
-        "3: Barbell Russian Twists (3x20)",
-        "4: Dumbbell Side Bends (3x15 per side)",
-        "5: Barbell Rollouts (3x10)",
-        "6: Hollow Body Hold (3x30s)",
-        "7: Barbell Good Mornings (3x10)"
+    WL: { title: "Weight Lifting", note: "#PULL", items: [
+        "1: Pull-Ups (2x6-12)",
+        "2: Barbell Bent-Over Row (2x6-10)",
+        "3: One-Arm Dumbbell Row (2x8-12)",
+        "4: Dumbbell Rear-Delt Fly (2x12-20)",
+        "5: Barbell Curl (2x8-12)",
+        "6: Dumbbell Hammer Curl (2x8-15)"
       ] },
     MA: { title: "Martial Arts", note: "", items: ["#DEFENSE"] },
     SW: { title: "Side Weapon Training", note: "", items: ["#KNIVES"] },
@@ -28,13 +28,12 @@ WL: { title: "Weight Lifting", note: "WL.MAJ", items: [        "1: Hanging Leg R
   },
   C: {
     BF: { title: "Body Function Training", note: "", items: ["#FLEXMOBILITY"] },
-WL: { title: "Weight Lifting", note: "WL.MAJ", items: [        "1: Barbell Back Squat (4x8)",
-        "2: Barbell Romanian Deadlift (4x8)",
-        "3: Barbell Walking Lunges (3x10 per leg)",
-        "4: Barbell Hip Thrust (3x12)",
-        "5: Dumbbell Bulgarian Split Squat (3x10 per leg)",
-        "6: Standing Calf Raises (4x15)",
-        "7: Wall Sit (3x40s)"
+    WL: { title: "Weight Lifting", note: "#LOWER LIMBS", items: [
+        "1: Barbell Squat (2x6-10)",
+        "2: Bulgarian Split Squat (2x8-12 per leg)",
+        "3: Romanian Deadlift (2x6-10)",
+        "4: Barbell Hip Thrust (2x8-12)",
+        "5: Standing Calf Raise (2x12-20)"
       ] },
     MA: { title: "Martial Arts", note: "", items: ["#CONTROL"] },
     SW: { title: "Side Weapon Training", note: "", items: ["#G"] },
@@ -75,11 +74,29 @@ const AR_TEXT = {
   "4: Barbell Hip Thrust (3x12)": "٤: دفع الورك بالبار (٣×١٢)",
   "5: Dumbbell Bulgarian Split Squat (3x10 per leg)": "٥: القرفصاء البلغاري المنقسم بالدمبل (٣×١٠ لكل رجل)",
   "6: Standing Calf Raises (4x15)": "٦: رفع السمانة وقوفًا (٤×١٥)",
-  "7: Wall Sit (3x40s)": "٧: الجلوس على الحائط (٣×٤٠ ثانية)"
+  "7: Wall Sit (3x40s)": "٧: الجلوس على الحائط (٣×٤٠ ثانية)",
+  "#PULL": "#السحب",
+  "1: Barbell Bench Press (2x6-10)": "١: ضغط البنش بالبار (٢×٦-١٠)",
+  "2: Incline Dumbbell Press (2x8-12)": "٢: ضغط دمبل مائل (٢×٨-١٢)",
+  "3: Dumbbell Shoulder Press (2x6-10)": "٣: ضغط الكتف بالدمبل (٢×٦-١٠)",
+  "4: Dumbbell Lateral Raise (2x12-20)": "٤: رفرفة جانبية بالدمبل (٢×١٢-٢٠)",
+  "5: Close-Grip Push-Ups (2x8-15)": "٥: تمرين ضغط بقبضة ضيقة (٢×٨-١٥)",
+  "6: Chair Dips (2x8-15)": "٦: تمرين الغطس على الكرسي (٢×٨-١٥)",
+  "1: Pull-Ups (2x6-12)": "١: العقلة (٢×٦-١٢)",
+  "2: Barbell Bent-Over Row (2x6-10)": "٢: التجديف المنحني بالبار (٢×٦-١٠)",
+  "3: One-Arm Dumbbell Row (2x8-12)": "٣: تجديف بدمبل بيد واحدة (٢×٨-١٢)",
+  "4: Dumbbell Rear-Delt Fly (2x12-20)": "٤: طيران الكتف الخلفي بالدمبل (٢×١٢-٢٠)",
+  "5: Barbell Curl (2x8-12)": "٥: تمرين البايسبس بالبار (٢×٨-١٢)",
+  "6: Dumbbell Hammer Curl (2x8-15)": "٦: تمرين هامر بالدمبل (٢×٨-١٥)",
+  "1: Barbell Squat (2x6-10)": "١: القرفصاء بالبار (٢×٦-١٠)",
+  "2: Bulgarian Split Squat (2x8-12 per leg)": "٢: القرفصاء البلغاري (٢×٨-١٢ لكل رجل)",
+  "3: Romanian Deadlift (2x6-10)": "٣: الرفعة الميتة الرومانية (٢×٦-١٠)",
+  "4: Barbell Hip Thrust (2x8-12)": "٤: دفع الورك بالبار (٢×٨-١٢)",
+  "5: Standing Calf Raise (2x12-20)": "٥: رفع السمانة وقوفًا (٢×١٢-٢٠)"
 };
 const UI = { en: { subtitle: "Daily Mission Log", streak: "Streak", date: "Date", language: "Language", todayOperation: "Today's Operation", objectives: "Objectives — Complete All Five", footer: "Tap a mission to expand it. Progress saves automatically on this device.", following: "Following today's suggested rotation.", switched: "Suggested rotation today: MAJOR {plan} (you switched manually).", add: "+ Add item", itemPlaceholder: "Type an exercise or task…", notePlaceholder: "Add a short focus tag…", markDone: "Mark item done", reference: "See reference images", remove: "Remove item", complete: "COMPLETE" }, ar: { subtitle: "سجل المهام اليومي", streak: "السلسلة", date: "التاريخ", language: "اللغة", todayOperation: "مهمة اليوم", objectives: "الأهداف — أكمل المهام الخمس", footer: "اضغط على المهمة لفتحها. يُحفظ تقدمك تلقائيًا على هذا الجهاز.", following: "تتبع دورة اليوم المقترحة.", switched: "الدورة المقترحة اليوم: MAJOR {plan} (تم التغيير يدويًا).", add: "+ إضافة عنصر", itemPlaceholder: "اكتب تمرينًا أو مهمة…", notePlaceholder: "أضف وسم تركيز قصير…", markDone: "وضع علامة تم", reference: "عرض صور مرجعية", remove: "حذف العنصر", complete: "مكتمل" } };
 const MISSION_ORDER = ["BF", "WL", "MA", "SW", "MF"], STORAGE_KEY = "major-app-data", LANG_KEY = "major-app-lang";
-const DATA_VERSION = "2026-08-13-001";
+const DATA_VERSION = "2026-09-11-001";
 let lang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en";
 let expanded = { BF: false, WL: false, MA: false, SW: false, MF: false };
 const t = (key) => UI[lang][key];
