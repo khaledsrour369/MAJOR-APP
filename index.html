@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAJOR — Tactical Daily Mission Log & Footstep Inspector</title>
+  <title>MAJOR — Tactical Daily Mission Log & Body Composition Matrix</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪖</text></svg>">
 
   <!-- Google Fonts: Stencil / Tactical typography -->
@@ -100,23 +100,20 @@
       border-right: 2px solid #d9a441;
     }
 
-    .military-corner-tl-tr {
-      position: relative;
-    }
-    .military-corner-tl-tr::before {
-      content: '';
-      position: absolute;
-      top: -1px; right: -1px; width: 8px; height: 8px;
-      border-top: 2px solid #5f7347;
-      border-right: 2px solid #5f7347;
-    }
-
     .pulse-khaki {
       animation: pulseKhaki 2s infinite;
     }
     @keyframes pulseKhaki {
       0%, 100% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0.4); }
       50% { box-shadow: 0 0 0 8px rgba(217, 164, 65, 0); }
+    }
+
+    .equalizer-bar {
+      animation: eqBar 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes eqBar {
+      0% { height: 4px; }
+      100% { height: 16px; }
     }
   </style>
 
@@ -176,7 +173,17 @@
       Trash2,
       Award,
       Check,
-      AlertTriangle
+      AlertTriangle,
+      Target,
+      Zap,
+      Radio,
+      BarChart3,
+      Music,
+      Scale,
+      UserCheck,
+      TrendingUp,
+      TrendingDown,
+      HeartPulse
     } from "lucide-react";
     import confetti from "canvas-confetti";
 
@@ -184,37 +191,38 @@
     const i18n = {
       en: {
         appTitle: "MAJOR",
-        appSubtitle: "DAILY MISSION LOG & FOOTSTEP INSPECTOR",
+        appSubtitle: "TACTICAL DAILY MISSION LOG & BODY COMPOSITION MATRIX",
         tabDaily: "DAILY OPERATION",
         tabCalendar: "TACTICAL CALENDAR",
+        tabBody: "BODY & FAT CALCULATOR",
         tabStats: "ANALYTICS & STREAKS",
-        cyclePlanA: "PLAN A: PUSH",
-        cyclePlanB: "PLAN B: PULL",
-        cyclePlanC: "PLAN C: LEGS",
-        cyclePlanD: "PLAN D: RECOVERY",
+        cyclePlanA: "PLAN A: PUSH OPERATION",
+        cyclePlanB: "PLAN B: PULL OPERATION",
+        cyclePlanC: "PLAN C: LEGS & LOWER BODY",
+        cyclePlanD: "PLAN D: RECOVERY & TACTICAL REPAIR",
         objective1: "Martial Arts & Combat Focus",
         objective2: "Side Weapon & Technical Precision",
         objective3: "Weight Lifting & Primary Power",
         objective4: "Body Function, Mobility & Flow",
         objective5: "Mindfulness & Strategic Debrief",
-        planADesc: "Push day: Striking drills, upper body pressing & high energy deployment.",
-        planBDesc: "Pull day: Grappling fundamentals, pulling power & core stabilization.",
-        planCDesc: "Legs day: Kickboxing stance, explosive lower body & speed mobility.",
-        planDDesc: "Recovery day: Sauna/ice bath, joint mobility, tactical gear care & deep rest.",
+        planADesc: "Push Day Protocol: Striking Drills, Bench Press, Overhead Press, Incline Dumbbell Press & Upper Body Deployment.",
+        planBDesc: "Pull Day Protocol: BJJ/Grappling, Heavy Deadlifts, Weighted Pull-Ups, Barbell Rows & Scapular Stabilization.",
+        planCDesc: "Legs Day Protocol: Kickboxing Stance, Heavy Squats, Romanian Deadlifts, Split Squats & Lower-Body Explosiveness.",
+        planDDesc: "Recovery Protocol: Sauna/Hydrotherapy, Mobility Flow, Tactical Gear Cleaning & Active Nervous System Care.",
         footstepTitle: "FOOTSTEP TIMELINE LOGS",
         footstepSubtitle: "Timestamped verification of completed mission parameters",
         noFootsteps: "No footprints registered for this cycle date yet.",
         notesTitle: "DAILY MISSION DEBRIEF / NOTES",
-        notesPlaceholder: "Record tactical observations, weights lifted, techniques practiced, or mental state...",
+        notesPlaceholder: "Record tactical observations, combat performance, weights lifted, or mental readiness...",
         completionRatio: "MISSION SUCCESS RATIO",
         completed: "COMPLETED",
         pending: "PENDING",
         today: "TODAY",
-        inspectDate: "INSPECT LOGS",
+        inspectDate: "INSPECT LOGS & INSIGHTS",
         selectPlan: "Active Plan Rotation",
         customGoal: "Add Custom Tactical Goal",
-        timerTitle: "REST & TACTICAL TIMER",
-        soundOn: "SFX ACTIVE",
+        timerTitle: "TACTICAL REST TIMER & COUNTDOWN",
+        soundOn: "RADIO SFX ACTIVE",
         soundOff: "SFX MUTED",
         exportData: "EXPORT JSON BACKUP",
         importData: "IMPORT JSON BACKUP",
@@ -226,71 +234,170 @@
         statusFullyCompleted: "OPERATION COMPLETE (100%)",
         statusPartialCompleted: "IN PROGRESS",
         statusUnstarted: "UNCHECKED",
-        stepLoggedAt: "Objective marked",
-        stepUncheckedAt: "Objective unmapped"
-      },
-      ar: {
-        appTitle: "المَايْجُور",
-        appSubtitle: "سِجِلُّ المَهَامِّ اليَوْمِيِّ وَمُفَتِّشُ الأَثَرِ",
-        tabDaily: "العَمَلِيَّةُ اليَوْمِيَّةُ",
-        tabCalendar: "الرُّزْنَامَةُ التَّكْتِيكِيَّةُ",
-        tabStats: "الإِحْصَاءَاتُ وَالإِنْجَازُ",
-        cyclePlanA: "الخُطَّة أ: دَفْع (PUSH)",
-        cyclePlanB: "الخُطَّة ب: سَحْب (PULL)",
-        cyclePlanC: "الخُطَّة ج: أَرْجُل (LEGS)",
-        cyclePlanD: "الخُطَّة د: اسْتِشْفَاء (RECOVERY)",
-        objective1: "الفُنُونُ القِتَالِيَّةُ وَالتَّرْكِيزُ",
-        objective2: "السِّلاَحُ الجَانِبِيُّ وَالدِّقَّةُ",
-        objective3: "رَفْعُ الأَثْقَالِ وَالقُوَّةُ الأَسَاسِيَّةُ",
-        objective4: "وَظَائِفُ الجِسْمِ وَالمُرُونَةُ",
-        objective5: "اليَقَظَةُ الذِّهْنِيَّةُ وَالتَّقْرِيرُ",
-        planADesc: "يوم الدفع: تدريبات اللكم، تمارين الجزء العلوي والطاقة العالية.",
-        planBDesc: "يوم السحب: أساسيات الاشتباك، قوة السحب واستقرار الجذع.",
-        planCDesc: "يوم الأرجل: وقفة الركلات، انفجار الساقين والسرعة الحركية.",
-        planDDesc: "يوم الاستشفاء: الساونا، حمام الثلج، مرونة المفاصل والراحة التامة.",
-        footstepTitle: "سِجِلُّ أَقْدَامِ المَهَامِّ (FOOTSTEPS)",
-        footstepSubtitle: "التوثيق الزمني الدقيق لتنفيذ أهداف Mission",
-        noFootsteps: "لم يتم تسجيل أي أثر أو خطوات لهذه التارخ بعد.",
-        notesTitle: "مُلاَحَظَاتٌ وَتَقْرِيرُ العَمَلِيَّةِ",
-        notesPlaceholder: "سجّل الأوزان المرفوعة، التكنيكات الممارسة، أو الملاحظات التكتيكية...",
-        completionRatio: "نِسْبَةُ نَجَاحِ المَهَمَّةِ",
-        completed: "مُكْتَمَل",
-        pending: "قَيْدَ التَّنْفِيذ",
-        today: "اليَوْم",
-        inspectDate: "فَحْصُ السِّجِلِّ",
-        selectPlan: "نظام الخطة النشطة",
-        customGoal: "إضافة هدف تكتيكي خاص",
-        timerTitle: "مُؤَقِّتُ الرَّاحَةِ التَّكْتِيكِيّ",
-        soundOn: "الصَّوْتُ مُفَعَّل",
-        soundOff: "الصَّوْتُ مُعَطَّل",
-        exportData: "تَصْدِيرُ نُسْخَةٍ احْتِيَاطِيَّةٍ",
-        importData: "اسْتِيرَادُ نُسْخَةٍ احْتِيَاطِيَّةٍ",
-        resetAll: "إِعَادَةُ ضَبْطِ السِّجِلاَّتِ",
-        close: "إِغْلاَق",
-        save: "حِفْظُ التَّغْيِيرَاتِ",
-        daysMon: "الإِثْنَيْن", daysTue: "الثُّلاَثَاء", daysWed: "الأَرْبِعَاء", daysThu: "الخَمِيس", daysFri: "الجُمُعَة", daysSat: "السَّبْت", daysSun: "الأَحَد",
-        langToggle: "English",
-        statusFullyCompleted: "العَمَلِيَّةُ مُكْتَمِلَةٌ (100%)",
-        statusPartialCompleted: "قَيْدَ التَّنْفِيذِ",
-        statusUnstarted: "لَمْ تَبْدَأْ",
-        stepLoggedAt: "تم إكمال الهدف في",
-        stepUncheckedAt: "تم إلغاء التحديد في"
-      }
+        stepLoggedAt: "Objective executed",
+        stepUncheckedAt: "Objective revoked",
+        weightLogTitle: "WEIGHTLIFTING & TRAINING INSIGHT MATRIX",
+        addExerciseBtn: "LOG EXERCISE SET",
+        exerciseName: "Exercise Name",
+        weightKg: "Weight (kg/lbs)",
+        sets: "Sets",
+        reps: "Reps",
+        totalTonnage: "Total Lifted Volume",
+        exerciseProtocols: "RECOMMENDED TRAINING PROTOCOL",
+
+	        // Heavy Metal & Body Calculator translations
+	        metalOn: "METAL GUITAR RIFFS: ON",
+	        metalOff: "METAL GUITAR RIFFS: OFF",
+	        bodyTitle: "TACTICAL BODY COMPOSITION & FAT MATRIX CALCULATOR",
+	        bodySubtitle: "US Navy body fat % calculation, fat mass breakdown, target fat loss planner & bio-metrics tracking",
+	        unitMetric: "Metric (kg / cm)",
+	        unitImperial: "Imperial (lbs / in)",
+	        genderMale: "Male Operator",
+	        genderFemale: "Female Operator",
+	        labelWeight: "Body Weight",
+	        labelHeight: "Height",
+	        labelNeck: "Neck Circumference",
+	        labelWaist: "Waist Circumference",
+	        labelHip: "Hip Circumference (Female/Optional)",
+	        calcBodyFat: "US Navy Body Fat %",
+	        calcLbm: "Lean Body Mass (LBM)",
+	        calcFatMass: "Body Fat Mass",
+	        calcBmi: "BMI Index",
+	        calcTdee: "Tactical Caloric Target (TDEE)",
+	        fatCategory: "Fat Category Rating",
+	        targetFatLabel: "Target Goal Body Fat %",
+	        targetWeightLoss: "Fat Loss Required to Reach Target",
+	        targetWeightNeeded: "Target Goal Body Weight",
+	        estWeeksToTarget: "Estimated Weeks to Goal (0.5kg/wk)",
+	        saveBodyBtn: "SAVE BODY METRICS TO CURRENT DEBRIEF",
+	        bodyHistoryTitle: "HISTORICAL BODY METRICS & PROGRESS LOG",
+	        noBodyHistory: "No body metrics logged yet. Fill in your stats above to start tracking your physique progress!",
+	        tapeGuideTitle: "NAVY METHOD TAPE MEASUREMENT GUIDE",
+	        tapeNeckGuide: "Neck: Measure around neck below larynx (Adam's apple), tape perpendicular to long axis of neck.",
+	        tapeWaistGuide: "Waist: Male: Measure at navel level. Female: Measure at narrowest point of waistline.",
+	        tapeHipGuide: "Hip (Female): Measure around hips/glutes at widest point of maximum circumference.",
+	        fatCategoryEssential: "Essential Fat (2-5% Male / 10-13% Female)",
+	        fatCategoryAthletic: "Athletic / Tactical Operational (6-13% Male / 14-20% Female)",
+	        fatCategoryFitness: "Fitness / Lean (14-17% Male / 21-24% Female)",
+	        fatCategoryAverage: "Average (18-24% Male / 25-31% Female)",
+	        fatCategoryObese: "Above Operational Standard (25%+ Male / 32%+ Female)"
+	      },
+	      ar: {
+	        appTitle: "المَايْجُور",
+	        appSubtitle: "سِجِلُّ المَهَامِّ اليَوْمِيِّ وَمُفَتِّشُ الأَثَرِ التَّكْتِيكِيّ",
+	        tabDaily: "العَمَلِيَّةُ اليَوْمِيَّةُ",
+	        tabCalendar: "الرُّزْنَامَةُ التَّكْتِيكِيَّةُ",
+	        tabBody: "حَاسِبَةُ الدُّهُونِ وَقيَاسَاتُ الجِسْم",
+	        tabStats: "الإِحْصَاءَاتُ وَالإِنْجَازُ",
+	        cyclePlanA: "الخُطَّة أ: عَمَلِيَّةُ الدَّفْع (PUSH)",
+	        cyclePlanB: "الخُطَّة ب: عَمَلِيَّةُ السَّحْب (PULL)",
+	        cyclePlanC: "الخُطَّة ج: الأَرْجُلُ وَالجُزْءُ السُّفْلِيّ (LEGS)",
+	        cyclePlanD: "الخُطَّة د: الاِسْتِشْفَاءُ وَالصِّيَانَةُ (RECOVERY)",
+	        objective1: "الفُنُونُ القِتَالِيَّةُ وَالتَّرْكِيزُ",
+	        objective2: "السِّلاَحُ الجَانِبِيُّ وَالدِّقَّةُ",
+	        objective3: "رَفْعُ الأَثْقَالِ وَالقُوَّةُ الأَسَاسِيَّةُ",
+	        objective4: "وَظَائِفُ الجِسْمِ وَالمُرُونَةُ",
+	        objective5: "اليَقَظَةُ الذِّهْنِيَّةُ وَالتَّقْرِيرُ",
+	        planADesc: "بروتوكول يوم الدفع: ضربات الملاكمة، البنش برس، الضغط العمودي للمتاكتف وتمارين الصدر العلوي.",
+	        planBDesc: "بروتوكول يوم السحب: اشتباك الجودو/المصارعة، الديدليفت الثقيل، العقلة بالأوزان، والتجديف بالبار.",
+	        planCDesc: "بروتوكول يوم الأرجل: وقفة الكيك بوكسينغ، السكوات الثقيل، الديدليفت الروماني والطعن الانفجاري.",
+	        planDDesc: "بروتوكول الاستشفاء: الساونا، العلاج المائي، مرونة المفاصل، وتنظيف المعدات التكتيكية.",
+	        footstepTitle: "سِجِلُّ أَقْدَامِ المَهَامِّ (FOOTSTEPS)",
+	        footstepSubtitle: "التوثيق الزمني الدقيق لتنفيذ أهداف Mission",
+	        noFootsteps: "لم يتم تسجيل أي أثر أو خطوات لهذه التاريخ بعد.",
+	        notesTitle: "مُلاَحَظَاتٌ وَتَقْرِيرُ العَمَلِيَّةِ",
+	        notesPlaceholder: "سجّل الأوزان المرفوعة، التكنيكات الممارسة، أو الملاحظات التكتيكية...",
+	        completionRatio: "نِسْبَةُ نَجَاحِ المَهَمَّةِ",
+	        completed: "مُكْتَمَل",
+	        pending: "قَيْدَ التَّنْفِيذ",
+	        today: "اليَوْم",
+	        inspectDate: "فَحْصُ السِّجِلِّ وَالتَّفَاصِيل",
+	        selectPlan: "نظام الخطة النشطة",
+	        customGoal: "إضافة هدف تكتيكي خاص",
+	        timerTitle: "مُؤَقِّتُ الرَّاحَةِ التَّكْتِيكِيّ",
+	        soundOn: "صَوْتُ اللاسِلْكِيّ مُفَعَّل",
+	        soundOff: "الصَّوْتُ مُعَطَّل",
+	        exportData: "تَصْدِيرُ نُسْخَةٍ احْتِيَاطِيَّةٍ",
+	        importData: "اسْتِيرَادُ نُسْخَةٍ احْتِيَاطِيَّةٍ",
+	        resetAll: "إِعَادَةُ ضَبْطِ السِّجِلاَّتِ",
+	        close: "إِغْلاَق",
+	        save: "حِفْظُ التَّغْيِيرَاتِ",
+	        daysMon: "الإِثْنَيْن", daysTue: "الثُّلاَثَاء", daysWed: "الأَرْبِعَاء", daysThu: "الخَمِيس", daysFri: "الجُمُعَة", daysSat: "السَّبْت", daysSun: "الأَحَد",
+	        langToggle: "English",
+	        statusFullyCompleted: "العَمَلِيَّةُ مُكْتَمِلَةٌ (100%)",
+	        statusPartialCompleted: "قَيْدَ التَّنْفِيذِ",
+	        statusUnstarted: "لَمْ تَبْدَأْ",
+	        stepLoggedAt: "تم إكمال الهدف في",
+	        stepUncheckedAt: "تم إلغاء التحديد في",
+	        weightLogTitle: "مَصْفُوفَةُ أَوْزَانِ رَفْعِ الأَثْقَالِ وَالتَّدْرِيب",
+	        addExerciseBtn: "تَسْجِيلُ جَوْلَةِ تَكْرَارَات",
+	        exerciseName: "اسم التمرين",
+	        weightKg: "الوزن (كجم)",
+	        sets: "المجموعات",
+	        reps: "التكرارات",
+	        totalTonnage: "إجمالي الحجم المرفوع",
+	        exerciseProtocols: "البروتوكول التدريبي الموصى به",
+
+	        metalOn: "مَعْزُوفَاتُ مِيتَال جِيتَار: مُفَعَّلَة",
+	        metalOff: "مَعْزُوفَاتُ مِيتَال جِيتَار: مُعَطَّلَة",
+	        bodyTitle: "حَاسِبَةُ نِسْبَةِ الدُّهُونِ وَمَصْفُوفَةُ قيَاسَاتِ الجِسْمِ",
+	        bodySubtitle: "حساب نسبة الدهون بطريقة البحرية الأمريكية، تخطيط خفض الدهون، ومؤشر الكتلة العضلية",
+	        unitMetric: "متري (كجم / سم)",
+	        unitImperial: "إمبراطوري (باوند / إنش)",
+	        genderMale: "مشغل ذكر",
+	        genderFemale: "مشغلة أنثى",
+	        labelWeight: "وزن الجسم",
+	        labelHeight: "الطول",
+	        labelNeck: "محيط الرقبة",
+	        labelWaist: "محيط الخصر",
+	        labelHip: "محيط الورك (للإناث/اختياري)",
+	        calcBodyFat: "نسبة الدهون (طريقة البحرية) %",
+	        calcLbm: "الكتلة العضلية الصافية (LBM)",
+	        calcFatMass: "كتلة الدهون الصافية",
+	        calcBmi: "مؤشر كتلة الجسم (BMI)",
+	        calcTdee: "السعرات اليومية المستهدفة (TDEE)",
+	        fatCategory: "تصنيف نسبة الدهون",
+	        targetFatLabel: "نسبة الدهون المستهدفة %",
+	        targetWeightLoss: "الدهون المطلوبة للتخسيس",
+	        targetWeightNeeded: "الوزن المستهدف المطلوب الوصول إليه",
+	        estWeeksToTarget: "الأسابيع المتوقعة للهدف (0.5كجم/أسبوع)",
+	        saveBodyBtn: "حِفْظُ قيَاسَاتِ الجِسْمِ فِي التَّقْرِيرِ",
+	        bodyHistoryTitle: "سِجِلُّ قيَاسَاتِ الجِسْمِ التَّارِيخِيّ",
+	        noBodyHistory: "لم يتم تسجيل أي قياسات للجسم بعد. أدخل بياناتك أعلاه لبدء تتبع تطور جسمك!",
+	        tapeGuideTitle: "دَلِيلُ قيَاسِ المِتْرِ لِطَرِيقَةِ البَحْرِيَّةِ الأمريكية",
+	        tapeNeckGuide: "الرقبة: قس حول الرقبة أسفل التفاحة مباشرة بشكل مستقيم.",
+	        tapeWaistGuide: "الخصر: للرجال: قس عند مستوى السرة. وللنساء: قس عند أضيق منطقة بالخصر.",
+	        tapeHipGuide: "الورك (للنساء): قس حول أوسع منطقة في الوركين.",
+	        fatCategoryEssential: "دهون أساسية (2-5% ذكور / 10-13% إناث)",
+	        fatCategoryAthletic: "رياضي / تكتيكي ممتاز (6-13% ذكور / 14-20% إناث)",
+	        fatCategoryFitness: "لياقة عالية (14-17% ذكور / 21-24% إناث)",
+	        fatCategoryAverage: "متوسط (18-24% ذكور / 25-31% إناث)",
+	        fatCategoryObese: "أعلى من المعيار التكتيكي (25%+ ذكور / 32%+ إناث)"
+	      }
     };
 
-    // Standard Objectives template per plan
+    // --- DETAILED WEIGHTLIFTING & TRAINING PROGRAM PROTOCOLS PER PLAN ---
     const BASE_PLANS = {
       A: {
         code: "A",
         nameKey: "cyclePlanA",
         descKey: "planADesc",
         badgeColor: "bg-amber-500/20 text-amber-400 border-amber-500/40",
+        combatFocus: "Boxing / Muay Thai Striking (Jab-Cross-Hook-Elbow, 5 Heavy Bag Rounds)",
+        weaponFocus: "Pistol Holster Fast-Draw & Sidearm Transition Protocol (10 Reps)",
+        mobilityFocus: "Shoulder Band Dislocates, Scapular Wall Slides & Thoracic Flow",
+        exercises: [
+          { id: "ex1", name: "Barbell Bench Press", target: "4 Sets x 6-8 Reps", muscle: "Chest & Front Delts" },
+          { id: "ex2", name: "Standing Military Overhead Press (OHP)", target: "4 Sets x 8 Reps", muscle: "Shoulders & Core" },
+          { id: "ex3", name: "Incline Dumbbell Press", target: "3 Sets x 10 Reps", muscle: "Upper Chest" },
+          { id: "ex4", name: "Parallel Dips / Cable Tricep Pushdowns", target: "3 Sets x 12 Reps", muscle: "Triceps" }
+        ],
         objectives: [
-          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat" },
-          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon" },
-          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting" },
-          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow" },
-          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind" }
+          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat", detail: "5 Rounds Heavy Bag (Boxing/Muay Thai Combo)" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon", detail: "10 Dry-Fire Fast-Draw Holster Reps" },
+          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting", detail: "Heavy Push Matrix: Bench Press (4x8), OHP (4x8), Incline DB (3x10)" },
+          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow", detail: "Scapular Dislocates & Thoracic Spine Mobility" },
+          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind", detail: "4-4-4-4 Box Breathing & Mission Tactical Log" }
         ]
       },
       B: {
@@ -298,12 +405,21 @@
         nameKey: "cyclePlanB",
         descKey: "planBDesc",
         badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
+        combatFocus: "BJJ Grappling Sprawls, Clinch Takedown Defense & Arm Drag Drills",
+        weaponFocus: "Weapon Retention & Counter-Grab Disarm Drills",
+        mobilityFocus: "Scapular Dead-Hangs, Lat Stretches & Lumbar Decompression",
+        exercises: [
+          { id: "ex1", name: "Conventional / Trap-Bar Deadlift", target: "4 Sets x 5 Reps", muscle: "Posterior Chain & Back" },
+          { id: "ex2", name: "Weighted Pull-Ups / Lat Pulldown", target: "4 Sets x 8 Reps", muscle: "Lats & Upper Back" },
+          { id: "ex3", name: "Barbell Bent-Over Row", target: "4 Sets x 8 Reps", muscle: "Mid Back & Rhomboids" },
+          { id: "ex4", name: "Face Pulls & DB Hammer Curls", target: "3 Sets x 12 Reps", muscle: "Rear Delts & Biceps" }
+        ],
         objectives: [
-          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat" },
-          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon" },
-          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting" },
-          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow" },
-          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind" }
+          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat", detail: "BJJ Sprawls & Clinch Control Drills" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon", detail: "Weapon Retention & Disarm Protocols" },
+          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting", detail: "Heavy Pull Matrix: Deadlifts (4x5), Pull-Ups (4x8), Barbell Rows (4x8)" },
+          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow", detail: "Dead-Hangs & Spine Decompression" },
+          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind", detail: "Tactical Mind Refinement & Recovery Review" }
         ]
       },
       C: {
@@ -311,12 +427,21 @@
         nameKey: "cyclePlanC",
         descKey: "planCDesc",
         badgeColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/40",
+        combatFocus: "Kickboxing Stance, Low Kicks, Teep Push Kicks & Knee Strikes",
+        weaponFocus: "Low-Gait Tactical Footwork & Stance Transition under Load",
+        mobilityFocus: "Hip Flexor Opener, Ankle Dorsiflexion & Hamstring Dynamic Stretch",
+        exercises: [
+          { id: "ex1", name: "Barbell Back Squat", target: "4 Sets x 8 Reps", muscle: "Quads & Glutes" },
+          { id: "ex2", name: "Romanian Deadlift (RDL)", target: "4 Sets x 10 Reps", muscle: "Hamstrings" },
+          { id: "ex3", name: "Bulgarian Split Squats", target: "3 Sets x 10 Reps/Leg", muscle: "Single Leg Stability" },
+          { id: "ex4", name: "Standing Calf Raises & Core Planks", target: "4 Sets x 60s Hold", muscle: "Calves & Core" }
+        ],
         objectives: [
-          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat" },
-          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon" },
-          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting" },
-          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow" },
-          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind" }
+          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat", detail: "Kickboxing Low Kicks & Teep Target Drills" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon", detail: "Low-Gait Tactical Stance & Footwork" },
+          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting", detail: "Heavy Legs Matrix: Back Squat (4x8), RDL (4x10), Split Squats (3x10)" },
+          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow", detail: "Hip Flexor Stretches & Ankle Mobility" },
+          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind", detail: "Lower-Body CNS Assessment & Debrief" }
         ]
       },
       D: {
@@ -324,17 +449,24 @@
         nameKey: "cyclePlanD",
         descKey: "planDDesc",
         badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/40",
+        combatFocus: "Shadow Boxing Rhythm, Soft Stance Flow & Tactical Breathing",
+        weaponFocus: "Tactical Equipment Cleaning, Blade Sharpening & Optics Check",
+        mobilityFocus: "Sauna (20min), Hydrotherapy / Ice Bath & Foam Rolling",
+        exercises: [
+          { id: "ex1", name: "Kettlebell Swings (Light)", target: "3 Sets x 15 Reps", muscle: "Hips Active Recovery" },
+          { id: "ex2", name: "Bodyweight Glute Bridges", target: "3 Sets x 20 Reps", muscle: "Glute Activation" },
+          { id: "ex3", name: "Bird-Dog & Cat-Cow Flow", target: "3 Sets x 10 Reps", muscle: "Core & Spine Mobility" }
+        ],
         objectives: [
-          { id: "obj1", titleKey: "objective1", icon: Flame, category: "sauna" },
-          { id: "obj2", titleKey: "objective2", icon: Shield, category: "gear" },
-          { id: "obj3", titleKey: "objective3", icon: Activity, category: "mobility" },
-          { id: "obj4", titleKey: "objective4", icon: Brain, category: "breathing" },
-          { id: "obj5", titleKey: "objective5", icon: FileText, category: "reflection" }
+          { id: "obj1", titleKey: "objective1", icon: Flame, category: "sauna", detail: "20min Sauna / Cold Hydrotherapy Session" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "gear", detail: "Tactical Gear & Optics Maintenance" },
+          { id: "obj3", titleKey: "objective3", icon: Activity, category: "mobility", detail: "Foam Rolling & Full Body Mobility Flow" },
+          { id: "obj4", titleKey: "objective4", icon: Brain, category: "breathing", detail: "Diaphragmatic Breathwork & Sleep Optimization" },
+          { id: "obj5", titleKey: "objective5", icon: FileText, category: "reflection", detail: "Weekly Tactical Mapping & Recovery Review" }
         ]
       }
     };
 
-    // Helper: calculate rotation plan based on epoch day cycle
     function getAutoPlanForDate(dateObj) {
       const startEpoch = new Date(2025, 0, 1).getTime();
       const targetEpoch = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()).getTime();
@@ -350,65 +482,330 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    // Sound FX generator using Web Audio API
-    function playBeep(type = "click", enabled = true) {
+    // --- ENHANCED MILITARY SFX ENGINE ---
+    function playMilitarySound(type = "click", enabled = true) {
       if (!enabled) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
 
-        if (type === "click") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(800, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+        if (type === "click" || type === "radio") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(900, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.04);
+
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1200, ctx.currentTime);
+          filter.Q.setValueAtTime(3, ctx.currentTime);
+
+          gain.gain.setValueAtTime(0.25, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
           osc.start();
-          osc.stop(ctx.currentTime + 0.05);
-        } else if (type === "complete") {
+          osc.stop(ctx.currentTime + 0.045);
+        } 
+        else if (type === "check" || type === "lock") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
-          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
-          gain.gain.setValueAtTime(0.2, ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.08);
+
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
           osc.start();
-          osc.stop(ctx.currentTime + 0.3);
+          osc.stop(ctx.currentTime + 0.08);
+        }
+        else if (type === "complete" || type === "salute") {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const startTime = ctx.currentTime + (idx * 0.07);
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.25, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.35);
+          });
+        }
+        else if (type === "sonar" || type === "timer") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1100, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(450, ctx.currentTime + 0.35);
+
+          gain.gain.setValueAtTime(0.25, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
         }
       } catch (e) {}
     }
 
+    // --- SYNTHESIZED HEAVY METAL GUITAR RIFFS ENGINE (GUITAR ONLY - ZERO DRUMS) ---
+    class HeavyMetalAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.volume = 0.35;
+        this.track = 0; // 0: Thrash Mute Riff, 1: Low Djent Riff, 2: Shred Lead Riff
+        this.timer = null;
+        this.step = 0;
+        this.masterGain = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(val) {
+        this.volume = val;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setValueAtTime(val, this.ctx.currentTime);
+        }
+      }
+
+      setTrack(trackIdx) {
+        this.track = trackIdx;
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+        } else {
+          this.start();
+        }
+        return this.isPlaying;
+      }
+
+      start() {
+        this.init();
+        this.isPlaying = true;
+        this.step = 0;
+        const tempo = this.track === 1 ? 138 : (this.track === 2 ? 144 : 135);
+        const interval = (60 / tempo / 4) * 1000;
+
+        this.timer = setInterval(() => {
+          this.tick();
+        }, interval);
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timer) {
+          clearInterval(this.timer);
+          this.timer = null;
+        }
+      }
+
+      makeDistortionCurve(amount = 90) {
+        const k = amount;
+        const n_samples = 44100;
+        const curve = new Float32Array(n_samples);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < n_samples; ++i) {
+          const x = (i * 2) / n_samples - 1;
+          curve[i] = ((3 + k) * x * 25 * deg) / (Math.PI + k * Math.abs(x));
+        }
+        return curve;
+      }
+
+      tick() {
+        if (!this.isPlaying || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const s = this.step % 32;
+
+        // PURE GUITAR RIFFS ONLY (No Kick, No Snare, No Drums)
+        // Track 0: Heavy Thrash Palm-Muted Power Chord Riff (Drop E/D)
+        const thrashGuitarRiff = [
+          { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }, { f: 123.47, type: "chord" },
+          { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }, { f: 110.0, type: "chord" }, { f: 82.41, type: "chug" },
+          { f: 82.41, type: "chug" }, { f: 98.0, type: "note" }, { f: 123.47, type: "chord" }, { f: 82.41, type: "chug" },
+          { f: 82.41, type: "chug" }, { f: 146.83, type: "lead" }, { f: 130.81, type: "lead" }, { f: 82.41, type: "chug" },
+          
+          { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }, { f: 123.47, type: "chord" },
+          { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }, { f: 164.81, type: "lead" }, { f: 82.41, type: "chug" },
+          { f: 82.41, type: "chug" }, { f: 146.83, type: "lead" }, { f: 130.81, type: "lead" }, { f: 123.47, type: "chord" },
+          { f: 110.0, type: "chord" }, { f: 98.0, type: "note" }, { f: 82.41, type: "chug" }, { f: 82.41, type: "chug" }
+        ];
+
+        // Track 1: Low-Tuned Poly-Rhythmic Djent Guitar Riff (Heavy 8-String Drop-tune)
+        const djentGuitarRiff = [
+          { f: 36.71, type: "chug" }, { f: 36.71, type: "chug" }, { f: 0, type: "rest" }, { f: 55.0, type: "chord" },
+          { f: 36.71, type: "chug" }, { f: 0, type: "rest" }, { f: 65.41, type: "lead" }, { f: 36.71, type: "chug" },
+          { f: 36.71, type: "chug" }, { f: 49.0, type: "chord" }, { f: 36.71, type: "chug" }, { f: 0, type: "rest" },
+          { f: 73.42, type: "lead" }, { f: 55.0, type: "chord" }, { f: 36.71, type: "chug" }, { f: 36.71, type: "chug" },
+
+          { f: 36.71, type: "chug" }, { f: 0, type: "rest" }, { f: 36.71, type: "chug" }, { f: 61.74, type: "chord" },
+          { f: 36.71, type: "chug" }, { f: 36.71, type: "chug" }, { f: 82.41, type: "lead" }, { f: 0, type: "rest" },
+          { f: 36.71, type: "chug" }, { f: 55.0, type: "chord" }, { f: 36.71, type: "chug" }, { f: 73.42, type: "lead" },
+          { f: 65.41, type: "lead" }, { f: 49.0, type: "chord" }, { f: 36.71, type: "chug" }, { f: 0, type: "rest" }
+        ];
+
+        // Track 2: Speed Metal Shred Solo & Riff
+        const shredGuitarRiff = [
+          { f: 164.81, type: "lead" }, { f: 196.0, type: "lead" }, { f: 220.0, type: "lead" }, { f: 246.94, type: "lead" },
+          { f: 293.66, type: "lead" }, { f: 329.63, type: "lead" }, { f: 293.66, type: "lead" }, { f: 246.94, type: "lead" },
+          { f: 220.0, type: "lead" }, { f: 196.0, type: "lead" }, { f: 164.81, type: "chord" }, { f: 110.0, type: "chug" },
+          { f: 110.0, type: "chug" }, { f: 146.83, type: "chord" }, { f: 130.81, type: "chord" }, { f: 110.0, type: "chug" },
+
+          { f: 329.63, type: "lead" }, { f: 392.0, type: "lead" }, { f: 440.0, type: "lead" }, { f: 392.0, type: "lead" },
+          { f: 329.63, type: "lead" }, { f: 293.66, type: "lead" }, { f: 246.94, type: "lead" }, { f: 220.0, type: "lead" },
+          { f: 196.0, type: "lead" }, { f: 164.81, type: "chord" }, { f: 146.83, type: "chord" }, { f: 130.81, type: "chord" },
+          { f: 110.0, type: "chug" }, { f: 110.0, type: "chug" }, { f: 164.81, type: "lead" }, { f: 110.0, type: "chug" }
+        ];
+
+        const activeRiff = this.track === 1 ? djentGuitarRiff : (this.track === 2 ? shredGuitarRiff : thrashGuitarRiff);
+        const note = activeRiff[s];
+
+        if (note && note.f > 0) {
+          const freq = note.f;
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const osc5th = this.ctx.createOscillator(); // Power chord 5th interval
+          const waveShaper = this.ctx.createWaveShaper();
+          const lpFilter = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+
+          osc1.type = "sawtooth";
+          osc2.type = "square";
+          osc5th.type = "sawtooth";
+
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 1.008, now); // Detuned dual tracking
+
+          // If power chord or heavy note, add 5th harmonic (1.5x frequency)
+          if (note.type === "chord" || note.type === "chug") {
+            osc5th.frequency.setValueAtTime(freq * 1.498, now);
+          } else {
+            osc5th.frequency.setValueAtTime(freq * 2.001, now); // Octave up for lead shred
+          }
+
+          waveShaper.curve = this.makeDistortionCurve(85);
+          waveShaper.oversample = "4x";
+
+          lpFilter.type = "lowpass";
+          const filterFreq = note.type === "chug" ? 1200 : (note.type === "lead" ? 3400 : 2200);
+          lpFilter.frequency.setValueAtTime(filterFreq, now);
+          lpFilter.Q.setValueAtTime(4.0, now);
+
+          let duration = 0.12;
+          let gainVal = 0.35;
+
+          if (note.type === "chug") {
+            duration = 0.07; // Palm-muted tight chug
+            gainVal = 0.28;
+          } else if (note.type === "lead") {
+            duration = 0.16;
+            gainVal = 0.42;
+          } else if (note.type === "chord") {
+            duration = 0.22;
+            gainVal = 0.45;
+          }
+
+          g.gain.setValueAtTime(gainVal, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc1.connect(waveShaper);
+          osc2.connect(waveShaper);
+          osc5th.connect(waveShaper);
+          waveShaper.connect(lpFilter);
+          lpFilter.connect(g);
+          g.connect(this.masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc5th.start(now);
+          osc1.stop(now + duration);
+          osc2.stop(now + duration);
+          osc5th.stop(now + duration);
+        }
+
+        this.step++;
+      }
+    }
+
+    const metalBgmEngine = new HeavyMetalAudioEngine();
+
     // --- MAIN REACT APP ---
     function MajorApp() {
       const [lang, setLang] = useState("en");
-      const [activeTab, setActiveTab] = useState("daily"); // 'daily' | 'calendar' | 'stats'
+      const [activeTab, setActiveTab] = useState("daily"); // 'daily' | 'calendar' | 'body' | 'stats'
       const [soundEnabled, setSoundEnabled] = useState(true);
+      const [metalPlaying, setMetalPlaying] = useState(false);
+      const [metalVolume, setMetalVolume] = useState(0.35);
+      const [metalTrack, setMetalTrack] = useState(0);
 
       // Current Selected Date in View
       const todayDate = useMemo(() => new Date(), []);
       const [currentDateKey, setCurrentDateKey] = useState(() => formatDateKey(todayDate));
 
-      // Logs Map: { [dateKey]: { planId: "A", items: { obj1: true, obj2: false }, footsteps: [...], notes: "..." } }
+      // Logs Map: { [dateKey]: { planId: "A", items: {}, footsteps: [], notes: "", workoutLogs: [], bodyLog: {} } }
       const [logsMap, setLogsMap] = useState({});
 
       // Inspector Modal State
       const [inspectModalOpen, setInspectModalOpen] = useState(false);
       const [inspectingDateKey, setInspectingDateKey] = useState(null);
 
-      // Calendar Navigation State
+      // Exercise Log Inputs State
+      const [exNameInput, setExNameInput] = useState("");
+      const [exWeightInput, setExWeightInput] = useState("");
+      const [exSetsInput, setExSetsInput] = useState("");
+      const [exRepsInput, setExRepsInput] = useState("");
+
+      // Body Form Inputs State
+      const [bodyUnit, setBodyUnit] = useState("metric"); // 'metric' | 'imperial'
+      const [bodyGender, setBodyGender] = useState("male"); // 'male' | 'female'
+      const [bodyWeight, setBodyWeight] = useState("80");
+      const [bodyHeight, setBodyHeight] = useState("180");
+      const [bodyNeck, setBodyNeck] = useState("38");
+      const [bodyWaist, setBodyWaist] = useState("86");
+      const [bodyHip, setBodyHip] = useState("95");
+      const [targetFatGoal, setTargetFatGoal] = useState("12");
+
+      // Calendar State
       const [calendarMonth, setCalendarMonth] = useState(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
 
-      // Timer State
+      // Rest Timer State
       const [timerSec, setTimerSec] = useState(0);
       const [timerRunning, setTimerRunning] = useState(false);
       const timerRef = useRef(null);
 
       const t = i18n[lang];
 
-      // Fetch logs from backend Durable Object SQLite on mount + local storage fallback
+      // Fetch logs on mount
       useEffect(() => {
         const local = localStorage.getItem("MAJOR_APP_LOGS");
         if (local) {
@@ -431,7 +828,6 @@
           .catch(() => {});
       }, []);
 
-      // Persist logs helper
       const updateLogsState = (newMap) => {
         setLogsMap(newMap);
         localStorage.setItem("MAJOR_APP_LOGS", JSON.stringify(newMap));
@@ -446,9 +842,29 @@
             planId: logObject.planId,
             items: logObject.items,
             footsteps: logObject.footsteps,
-            notes: logObject.notes
+            notes: logObject.notes,
+            workoutLogs: logObject.workoutLogs,
+            bodyLog: logObject.bodyLog
           })
         }).catch(() => {});
+      };
+
+      // Metal BGM control handler
+      const toggleMetalBgm = () => {
+        const isNowPlaying = metalBgmEngine.toggle();
+        setMetalPlaying(isNowPlaying);
+        playMilitarySound("click", soundEnabled);
+      };
+
+      const changeMetalTrack = (trIdx) => {
+        setMetalTrack(trIdx);
+        metalBgmEngine.setTrack(trIdx);
+        playMilitarySound("click", soundEnabled);
+      };
+
+      const handleMetalVolumeChange = (v) => {
+        setMetalVolume(v);
+        metalBgmEngine.setVolume(v);
       };
 
       // Timer Effect
@@ -469,7 +885,6 @@
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       };
 
-      // Get log object for a given dateKey
       const getLogForDate = (dateKey) => {
         if (logsMap[dateKey]) return logsMap[dateKey];
         const dateObj = new Date(dateKey);
@@ -478,18 +893,18 @@
           planId: autoPlan,
           items: {},
           footsteps: [],
-          notes: ""
+          notes: "",
+          workoutLogs: [],
+          bodyLog: null
         };
       };
 
-      // Toggle objective completed for a specific date
       const toggleObjective = (dateKey, objId, titleText) => {
         const currentLog = getLogForDate(dateKey);
         const isCompleted = !currentLog.items[objId];
         const nowTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
         const newItems = { ...currentLog.items, [objId]: isCompleted };
-
         const actionText = isCompleted 
           ? `${t.stepLoggedAt}: "${titleText}"`
           : `${t.stepUncheckedAt}: "${titleText}"`;
@@ -502,46 +917,92 @@
           type: isCompleted ? "check" : "uncheck"
         };
 
-        const newFootsteps = [newFootstep, ...(currentLog.footsteps || [])];
-
         const updatedLog = {
           ...currentLog,
           items: newItems,
-          footsteps: newFootsteps
+          footsteps: [newFootstep, ...(currentLog.footsteps || [])]
         };
 
         const updatedMap = { ...logsMap, [dateKey]: updatedLog };
         updateLogsState(updatedMap);
         saveDateLogToBackend(dateKey, updatedLog);
 
-        playBeep("click", soundEnabled);
+        playMilitarySound(isCompleted ? "lock" : "click", soundEnabled);
 
-        // Check if 100% completed
         const plan = BASE_PLANS[updatedLog.planId] || BASE_PLANS.A;
         const totalCount = plan.objectives.length;
         const doneCount = Object.values(newItems).filter(Boolean).length;
         if (doneCount === totalCount && isCompleted) {
-          playBeep("complete", soundEnabled);
+          playMilitarySound("salute", soundEnabled);
           confetti({
-            particleCount: 80,
-            spread: 70,
+            particleCount: 100,
+            spread: 80,
             origin: { y: 0.6 },
             colors: ['#d9a441', '#5f7347', '#ffffff']
           });
         }
       };
 
-      // Update active plan for a specific date
+      const addExerciseSet = (dateKey, name, weight, sets, reps) => {
+        if (!name || !weight) return;
+        const currentLog = getLogForDate(dateKey);
+        const nowTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const newExEntry = {
+          id: Date.now().toString(),
+          name,
+          weight: parseFloat(weight) || 0,
+          sets: parseInt(sets, 10) || 1,
+          reps: parseInt(reps, 10) || 1,
+          timestamp: nowTimeStr
+        };
+
+        const updatedWorkout = [newExEntry, ...(currentLog.workoutLogs || [])];
+        const totalVol = newExEntry.weight * newExEntry.sets * newExEntry.reps;
+        
+        const newFootstep = {
+          id: Date.now().toString(),
+          timestamp: nowTimeStr,
+          text: `Logged Set: ${name} (${weight}kg x ${sets}s x ${reps}r = ${totalVol}kg vol)`,
+          type: "check"
+        };
+
+        const updatedLog = {
+          ...currentLog,
+          workoutLogs: updatedWorkout,
+          footsteps: [newFootstep, ...(currentLog.footsteps || [])]
+        };
+
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+        playMilitarySound("lock", soundEnabled);
+
+        setExNameInput("");
+        setExWeightInput("");
+        setExSetsInput("");
+        setExRepsInput("");
+      };
+
+      const deleteWorkoutLog = (dateKey, logId) => {
+        const currentLog = getLogForDate(dateKey);
+        const updatedWorkout = (currentLog.workoutLogs || []).filter(w => w.id !== logId);
+        const updatedLog = { ...currentLog, workoutLogs: updatedWorkout };
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+        playMilitarySound("click", soundEnabled);
+      };
+
       const setDatePlan = (dateKey, newPlanId) => {
         const currentLog = getLogForDate(dateKey);
         const updatedLog = { ...currentLog, planId: newPlanId };
         const updatedMap = { ...logsMap, [dateKey]: updatedLog };
         updateLogsState(updatedMap);
         saveDateLogToBackend(dateKey, updatedLog);
-        playBeep("click", soundEnabled);
+        playMilitarySound("click", soundEnabled);
       };
 
-      // Update notes for a specific date
       const setDateNotes = (dateKey, text) => {
         const currentLog = getLogForDate(dateKey);
         const updatedLog = { ...currentLog, notes: text };
@@ -550,7 +1011,6 @@
         saveDateLogToBackend(dateKey, updatedLog);
       };
 
-      // Clear footsteps for a date
       const clearFootsteps = (dateKey) => {
         const currentLog = getLogForDate(dateKey);
         const updatedLog = { ...currentLog, footsteps: [] };
@@ -559,14 +1019,164 @@
         saveDateLogToBackend(dateKey, updatedLog);
       };
 
-      // Inspect Date Modal Opener
       const openInspectorForDate = (dateKey) => {
         setInspectingDateKey(dateKey);
         setInspectModalOpen(true);
-        playBeep("click", soundEnabled);
+        playMilitarySound("click", soundEnabled);
       };
 
-      // Export Backup
+      // --- BODY FAT & US NAVY CALCULATOR LOGIC ---
+      const calculatedBodyMetrics = useMemo(() => {
+        const w = parseFloat(bodyWeight) || 0;
+        const h = parseFloat(bodyHeight) || 0;
+        const n = parseFloat(bodyNeck) || 0;
+        const wa = parseFloat(bodyWaist) || 0;
+        const hp = parseFloat(bodyHip) || 0;
+        const targetFat = parseFloat(targetFatGoal) || 12;
+
+        if (w <= 0 || h <= 0 || n <= 0 || wa <= 0) {
+          return {
+            fatPercent: 0, lbm: 0, fatMass: 0, bmi: 0, bmiCategory: "N/A", tdee: 0,
+            fatCategoryKey: "fatCategoryAverage",
+            targetWeightNeeded: 0, targetFatLoss: 0, weeksToTarget: 0
+          };
+        }
+
+        let fatPercent = 0;
+        let bmi = 0;
+
+        if (bodyUnit === "metric") {
+          // Height in cm, neck/waist/hip in cm, weight in kg
+          bmi = w / Math.pow(h / 100, 2);
+          if (bodyGender === "male") {
+            const diff = wa - n;
+            if (diff > 0) {
+              fatPercent = 495 / (1.0324 - 0.19077 * Math.log10(diff) + 0.15456 * Math.log10(h)) - 450;
+            }
+          } else {
+            const sum = wa + hp - n;
+            if (sum > 0) {
+              fatPercent = 495 / (1.29579 - 0.35004 * Math.log10(sum) + 0.22100 * Math.log10(h)) - 450;
+            }
+          }
+        } else {
+          // Imperial: weight in lbs, height/neck/waist/hip in inches
+          bmi = (w / Math.pow(h, 2)) * 703;
+          if (bodyGender === "male") {
+            const diff = wa - n;
+            if (diff > 0) {
+              fatPercent = 86.010 * Math.log10(diff) - 70.041 * Math.log10(h) + 36.76;
+            }
+          } else {
+            const sum = wa + hp - n;
+            if (sum > 0) {
+              fatPercent = 163.205 * Math.log10(sum) - 97.684 * Math.log10(h) - 78.387;
+            }
+          }
+        }
+
+        fatPercent = Math.max(3, Math.min(60, Math.round(fatPercent * 10) / 10));
+        bmi = Math.round(bmi * 10) / 10;
+
+        let fatMass = (w * (fatPercent / 100));
+        let lbm = w - fatMass;
+
+        fatMass = Math.round(fatMass * 10) / 10;
+        lbm = Math.round(lbm * 10) / 10;
+
+        // BMI category
+        let bmiCategory = "Normal";
+        if (bmi < 18.5) bmiCategory = "Underweight";
+        else if (bmi >= 18.5 && bmi < 25) bmiCategory = "Optimal Tactical";
+        else if (bmi >= 25 && bmi < 30) bmiCategory = "Muscular / Overweight";
+        else if (bmi >= 30) bmiCategory = "Heavy Duty";
+
+        // Body Fat Category
+        let fatCategoryKey = "fatCategoryAverage";
+        if (bodyGender === "male") {
+          if (fatPercent < 6) fatCategoryKey = "fatCategoryEssential";
+          else if (fatPercent <= 13) fatCategoryKey = "fatCategoryAthletic";
+          else if (fatPercent <= 17) fatCategoryKey = "fatCategoryFitness";
+          else if (fatPercent <= 24) fatCategoryKey = "fatCategoryAverage";
+          else fatCategoryKey = "fatCategoryObese";
+        } else {
+          if (fatPercent < 14) fatCategoryKey = "fatCategoryEssential";
+          else if (fatPercent <= 20) fatCategoryKey = "fatCategoryAthletic";
+          else if (fatPercent <= 24) fatCategoryKey = "fatCategoryFitness";
+          else if (fatPercent <= 31) fatCategoryKey = "fatCategoryAverage";
+          else fatCategoryKey = "fatCategoryObese";
+        }
+
+        // Target Body Fat Calculator (Target weight = LBM / (1 - TargetFat/100))
+        let targetWeightNeeded = 0;
+        let targetFatLoss = 0;
+        let weeksToTarget = 0;
+
+        if (targetFat > 0 && targetFat < 50 && fatPercent > targetFat) {
+          targetWeightNeeded = lbm / (1 - (targetFat / 100));
+          targetFatLoss = w - targetWeightNeeded;
+          targetWeightNeeded = Math.round(targetWeightNeeded * 10) / 10;
+          targetFatLoss = Math.round(targetFatLoss * 10) / 10;
+          // Standard fat loss rate: 0.5kg/week (metric) or 1lb/week (imperial)
+          const weeklyRate = bodyUnit === "metric" ? 0.5 : 1.0;
+          weeksToTarget = Math.max(1, Math.round(targetFatLoss / weeklyRate));
+        }
+
+        // TDEE estimate (Mifflin-St Jeor x 1.55)
+        const weightKg = bodyUnit === "metric" ? w : w * 0.453592;
+        const heightCm = bodyUnit === "metric" ? h : h * 2.54;
+        const bmr = bodyGender === "male"
+          ? (10 * weightKg) + (6.25 * heightCm) - (5 * 25) + 5
+          : (10 * weightKg) + (6.25 * heightCm) - (5 * 25) - 161;
+        const tdee = Math.round(bmr * 1.55);
+
+        return {
+          fatPercent, lbm, fatMass, bmi, bmiCategory, tdee,
+          fatCategoryKey, targetWeightNeeded, targetFatLoss, weeksToTarget
+        };
+      }, [bodyWeight, bodyHeight, bodyNeck, bodyWaist, bodyHip, bodyUnit, bodyGender, targetFatGoal]);
+
+      const saveBodyMetricsToLog = (dateKey) => {
+        const currentLog = getLogForDate(dateKey);
+        const nowTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const bodyData = {
+          weight: parseFloat(bodyWeight) || 0,
+          height: parseFloat(bodyHeight) || 0,
+          neck: parseFloat(bodyNeck) || 0,
+          waist: parseFloat(bodyWaist) || 0,
+          hip: parseFloat(bodyHip) || 0,
+          unit: bodyUnit,
+          gender: bodyGender,
+          fatPercent: calculatedBodyMetrics.fatPercent,
+          lbm: calculatedBodyMetrics.lbm,
+          fatMass: calculatedBodyMetrics.fatMass,
+          bmi: calculatedBodyMetrics.bmi,
+          tdee: calculatedBodyMetrics.tdee,
+          timestamp: nowTimeStr
+        };
+
+        const newFootstep = {
+          id: Date.now().toString(),
+          timestamp: nowTimeStr,
+          text: `Logged Body Metrics: ${bodyData.weight}${bodyUnit === 'metric' ? 'kg' : 'lbs'}, Fat: ${bodyData.fatPercent}%, LBM: ${bodyData.lbm}${bodyUnit === 'metric' ? 'kg' : 'lbs'}, BMI: ${bodyData.bmi}`,
+          type: "check"
+        };
+
+        const updatedLog = {
+          ...currentLog,
+          bodyLog: bodyData,
+          footsteps: [newFootstep, ...(currentLog.footsteps || [])]
+        };
+
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+
+        playMilitarySound("salute", soundEnabled);
+        alert(`Bio-Metrics successfully recorded for date: ${dateKey}`);
+      };
+
       const exportJson = () => {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(logsMap, null, 2));
         const downloadAnchor = document.createElement('a');
@@ -577,7 +1187,6 @@
         downloadAnchor.remove();
       };
 
-      // Import Backup
       const importJson = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -588,12 +1197,7 @@
             if (typeof imported === 'object') {
               const updated = { ...logsMap, ...imported };
               updateLogsState(updated);
-              fetch("./api/import", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ logs: Object.entries(updated).map(([k, v]) => ({ date_key: k, plan_id: v.planId, items: v.items, footsteps: v.footsteps, notes: v.notes })) })
-              });
-              alert("Tactical logs successfully restored!");
+              alert("Tactical logs & Body metrics successfully restored!");
             }
           } catch (err) {
             alert("Invalid JSON backup file format.");
@@ -602,12 +1206,23 @@
         reader.readAsText(file);
       };
 
-      // Today's log data
       const todayLog = getLogForDate(currentDateKey);
       const currentPlan = BASE_PLANS[todayLog.planId] || BASE_PLANS.A;
       const todayCompletedCount = Object.values(todayLog.items || {}).filter(Boolean).length;
       const todayTotalCount = currentPlan.objectives.length;
       const todayRatio = Math.round((todayCompletedCount / todayTotalCount) * 100) || 0;
+      const todayTonnage = (todayLog.workoutLogs || []).reduce((acc, w) => acc + (w.weight * w.sets * w.reps), 0);
+
+      // Collect historical body logs
+      const bodyHistoryEntries = useMemo(() => {
+        const entries = [];
+        Object.entries(logsMap).forEach(([dKey, log]) => {
+          if (log.bodyLog) {
+            entries.push({ dateKey: dKey, ...log.bodyLog });
+          }
+        });
+        return entries.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+      }, [logsMap]);
 
       return (
         <div className={`min-h-screen text-slate-100 flex flex-col ${lang === 'ar' ? 'font-cairo' : 'font-sans'}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -626,7 +1241,7 @@
                       {t.appTitle}
                     </h1>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-tactical-olive/30 text-tactical-brightOlive border border-tactical-olive/40">
-                      v2.4 TAC-LOG
+                      v2.6 METAL-BIO
                     </span>
                   </div>
                   <p className="text-xs text-tactical-muted font-mono tracking-wide">
@@ -636,24 +1251,30 @@
               </div>
 
               {/* NAV TABS */}
-              <div className="flex items-center gap-1 bg-tactical-bg p-1 rounded-lg border border-tactical-border text-xs sm:text-sm font-semibold">
+              <div className="flex flex-wrap items-center gap-1 bg-tactical-bg p-1 rounded-lg border border-tactical-border text-xs sm:text-sm font-semibold">
                 <button
-                  onClick={() => { setActiveTab("daily"); playBeep("click", soundEnabled); }}
+                  onClick={() => { setActiveTab("daily"); playMilitarySound("click", soundEnabled); }}
                   className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'daily' ? 'bg-tactical-olive text-white shadow' : 'text-slate-400 hover:text-white'}`}
                 >
                   <Crosshair className="w-4 h-4" />
                   <span>{t.tabDaily}</span>
                 </button>
                 <button
-                  onClick={() => { setActiveTab("calendar"); playBeep("click", soundEnabled); }}
+                  onClick={() => { setActiveTab("calendar"); playMilitarySound("click", soundEnabled); }}
                   className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'calendar' ? 'bg-tactical-khaki text-black font-bold shadow' : 'text-slate-400 hover:text-white'}`}
                 >
                   <CalendarIcon className="w-4 h-4" />
                   <span>{t.tabCalendar}</span>
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                 </button>
                 <button
-                  onClick={() => { setActiveTab("stats"); playBeep("click", soundEnabled); }}
+                  onClick={() => { setActiveTab("body"); playMilitarySound("click", soundEnabled); }}
+                  className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'body' ? 'bg-cyan-500 text-black font-bold shadow' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <Scale className="w-4 h-4" />
+                  <span>{t.tabBody}</span>
+                </button>
+                <button
+                  onClick={() => { setActiveTab("stats"); playMilitarySound("click", soundEnabled); }}
                   className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'stats' ? 'bg-tactical-olive text-white shadow' : 'text-slate-400 hover:text-white'}`}
                 >
                   <Activity className="w-4 h-4" />
@@ -661,14 +1282,58 @@
                 </button>
               </div>
 
-              {/* QUICK UTILITIES */}
+              {/* HEAVY METAL BGM & AUDIO CONTROLS */}
               <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 bg-tactical-bg p-1 rounded border border-tactical-border">
+                  <button
+                    onClick={toggleMetalBgm}
+                    className={`px-2.5 py-1 rounded text-xs font-mono font-bold flex items-center gap-1.5 transition ${
+                      metalPlaying ? 'bg-red-600 text-white animate-pulse' : 'bg-tactical-card text-tactical-muted hover:text-white'
+                    }`}
+                  >
+                    <Music className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{metalPlaying ? t.metalOn : t.metalOff}</span>
+                    {metalPlaying && (
+                      <div className="flex items-end gap-0.5 h-3">
+                        <span className="w-0.5 bg-amber-400 equalizer-bar"></span>
+                        <span className="w-0.5 bg-amber-400 equalizer-bar" style={{ animationDelay: '0.2s' }}></span>
+                        <span className="w-0.5 bg-amber-400 equalizer-bar" style={{ animationDelay: '0.4s' }}></span>
+                      </div>
+                    )}
+                  </button>
+
+                  {metalPlaying && (
+                    <div className="hidden sm:flex items-center gap-1 px-1">
+                      <select
+                        value={metalTrack}
+                        onChange={e => changeMetalTrack(parseInt(e.target.value, 10))}
+                        className="bg-tactical-card text-amber-400 text-[10px] font-mono px-1 py-0.5 rounded border border-tactical-border outline-none"
+                      >
+                        <option value={0}>🎸 THRASH METAL PALM-MUTE RIFF</option>
+                        <option value={1}>🎸 LOW 8-STRING DJENT RIFF</option>
+                        <option value={2}>🎸 SPEED METAL SOLO RIFF</option>
+                      </select>
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        value={metalVolume}
+                        onChange={e => handleMetalVolumeChange(parseFloat(e.target.value))}
+                        className="w-12 h-1 accent-amber-400 cursor-pointer"
+                        title="Metal BGM Volume"
+                      />
+                    </div>
+                  )}
+                </div>
+
                 <button
                   onClick={() => setSoundEnabled(!soundEnabled)}
-                  className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-tactical-muted hover:text-tactical-khaki transition"
+                  className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-tactical-muted hover:text-tactical-khaki transition flex items-center gap-1.5 text-xs font-mono"
                   title={soundEnabled ? t.soundOn : t.soundOff}
                 >
-                  {soundEnabled ? <Volume2 className="w-4 h-4 text-amber-400" /> : <VolumeX className="w-4 h-4" />}
+                  <Radio className="w-4 h-4 text-amber-400" />
+                  <span className="hidden sm:inline">{soundEnabled ? "SFX: ON" : "SFX: OFF"}</span>
                 </button>
                 <button
                   onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
@@ -721,14 +1386,14 @@
                   </div>
 
                   {/* PROGRESS GAUGE */}
-                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border">
-                    <div className="flex items-center justify-between text-xs font-mono mb-2">
-                      <span className="text-tactical-muted uppercase font-bold tracking-wider">{t.completionRatio}</span>
-                      <span className="text-amber-400 font-extrabold text-sm">{todayCompletedCount} / {todayTotalCount} ({todayRatio}%)</span>
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border flex flex-col gap-2">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="text-tactical-muted font-bold uppercase">{t.completionRatio}</span>
+                      <span className="text-amber-400 font-extrabold">{todayRatio}% {todayRatio === 100 ? "· OPERATIONAL CLEARANCE" : ""}</span>
                     </div>
-                    <div className="h-3 w-full bg-tactical-bg rounded-full overflow-hidden border border-tactical-border p-0.5">
+                    <div className="h-3 w-full bg-tactical-bg rounded-full overflow-hidden border border-tactical-border">
                       <div
-                        className="h-full bg-gradient-to-r from-tactical-olive via-amber-500 to-amber-400 rounded-full transition-all duration-500"
+                        className={`h-full transition-all duration-500 ${todayRatio === 100 ? 'bg-emerald-400' : 'bg-amber-400'}`}
                         style={{ width: `${todayRatio}%` }}
                       ></div>
                     </div>
@@ -736,11 +1401,6 @@
 
                   {/* OBJECTIVES LIST */}
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs font-mono text-tactical-muted px-1">
-                      <span className="uppercase tracking-widest font-bold">5 STANDING OPERATIONAL OBJECTIVES</span>
-                      <span>TAP TO EXECUTE / LOG FOOTSTEP</span>
-                    </div>
-
                     {currentPlan.objectives.map((obj, idx) => {
                       const IconComponent = obj.icon;
                       const isDone = !!todayLog.items[obj.id];
@@ -750,65 +1410,148 @@
                         <div
                           key={obj.id}
                           onClick={() => toggleObjective(currentDateKey, obj.id, titleText)}
-                          className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 ${
-                            isDone
+                          className={`p-4 rounded-xl border transition cursor-pointer flex flex-col gap-2 ${
+                            isDone 
                               ? 'bg-tactical-olive/15 border-tactical-olive/60 shadow-inner'
                               : 'bg-tactical-card border-tactical-border hover:border-tactical-borderBright hover:bg-tactical-card/80'
                           }`}
                         >
-                          <div className="flex items-center gap-3">
-                            <div className={`p-2.5 rounded-lg border ${isDone ? 'bg-tactical-brightOlive/20 border-tactical-brightOlive text-tactical-brightOlive' : 'bg-tactical-bg border-tactical-border text-tactical-muted'}`}>
-                              <IconComponent className="w-5 h-5" />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-mono text-tactical-khaki font-bold">0{idx + 1}.</span>
-                                <h3 className={`font-semibold text-sm sm:text-base ${isDone ? 'text-amber-300 line-through decoration-amber-500/50' : 'text-slate-100'}`}>
-                                  {titleText}
-                                </h3>
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                              <div className={`p-2.5 rounded-lg border ${isDone ? 'bg-tactical-brightOlive/20 border-tactical-brightOlive text-tactical-brightOlive' : 'bg-tactical-bg border-tactical-border text-tactical-muted'}`}>
+                                <IconComponent className="w-5 h-5" />
                               </div>
-                              <span className="text-[11px] font-mono text-tactical-muted block mt-0.5">
-                                {isDone ? `${t.completed} · 👣 Step Recorded` : t.pending}
-                              </span>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-mono text-tactical-khaki font-bold">0{idx + 1}.</span>
+                                  <h3 className={`font-semibold text-sm sm:text-base ${isDone ? 'text-amber-300 line-through decoration-amber-500/50' : 'text-slate-100'}`}>
+                                    {titleText}
+                                  </h3>
+                                </div>
+                                <span className="text-[11px] font-mono text-tactical-muted block mt-0.5">
+                                  {isDone ? `${t.completed} · 👣 Step Recorded` : t.pending}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${isDone ? 'border-amber-400 bg-amber-400 text-black' : 'border-tactical-border text-transparent'}`}>
+                              <Check className="w-4 h-4 stroke-[3]" />
                             </div>
                           </div>
 
-                          <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${isDone ? 'border-amber-400 bg-amber-400 text-black' : 'border-tactical-border text-transparent'}`}>
-                            <Check className="w-4 h-4 stroke-[3]" />
+                          <div className="mt-1 pt-2 border-t border-tactical-border/40 flex items-center gap-2 text-xs font-mono text-slate-300 bg-tactical-bg/50 px-3 py-1.5 rounded-lg">
+                            <Target className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span className="text-amber-400/90 font-bold">SPEC:</span>
+                            <span className="truncate">{obj.detail}</span>
                           </div>
                         </div>
                       );
                     })}
                   </div>
 
-                  {/* QUICK FOOTSTEP RECENT TIMELINE */}
-                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
+                  {/* WEIGHTLIFTING LOG MATRIX */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-4">
+                    <div className="flex items-center justify-between border-b border-tactical-border pb-3">
                       <div className="flex items-center gap-2">
-                        <Footprints className="w-4 h-4 text-amber-400" />
-                        <h4 className="font-mono text-xs font-bold tracking-wider text-amber-400 uppercase">{t.footstepTitle}</h4>
+                        <Dumbbell className="w-5 h-5 text-amber-400" />
+                        <h3 className="font-mono text-sm font-bold tracking-wider text-amber-400 uppercase">{t.weightLogTitle}</h3>
                       </div>
-                      <span className="text-[10px] font-mono text-tactical-muted">{todayLog.footsteps?.length || 0} STEPS TODAY</span>
+                      <div className="text-xs font-mono text-tactical-brightOlive font-bold bg-tactical-olive/20 px-2.5 py-1 rounded border border-tactical-olive/40">
+                        {t.totalTonnage}: {todayTonnage.toLocaleString()} kg
+                      </div>
                     </div>
 
-                    {!todayLog.footsteps || todayLog.footsteps.length === 0 ? (
-                      <p className="text-xs text-tactical-muted font-mono italic text-center py-3">
-                        {t.noFootsteps}
-                      </p>
-                    ) : (
-                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                        {todayLog.footsteps.slice(0, 6).map((fs) => (
-                          <div key={fs.id} className="text-xs font-mono p-2 rounded bg-tactical-bg border border-tactical-border/60 flex items-center justify-between gap-2">
-                            <span className="text-tactical-khaki font-bold">{fs.timestamp}</span>
-                            <span className="text-slate-300 truncate flex-1">{fs.text}</span>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded ${fs.type === 'check' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
-                              {fs.type}
-                            </span>
+                    <div className="space-y-2">
+                      <span className="text-xs font-mono text-tactical-muted uppercase font-bold">{t.exerciseProtocols} ({currentPlan.code})</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {currentPlan.exercises.map(ex => (
+                          <div
+                            key={ex.id}
+                            onClick={() => {
+                              setExNameInput(ex.name);
+                              playMilitarySound("click", soundEnabled);
+                            }}
+                            className="p-2.5 rounded-lg bg-tactical-bg border border-tactical-border hover:border-tactical-khaki cursor-pointer transition flex items-center justify-between gap-2 text-xs font-mono"
+                          >
+                            <div>
+                              <div className="font-bold text-slate-200">{ex.name}</div>
+                              <div className="text-[10px] text-tactical-muted">{ex.muscle}</div>
+                            </div>
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-tactical-khaki/10 text-amber-400 border border-tactical-khaki/30 font-bold">{ex.target}</span>
                           </div>
                         ))}
                       </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-tactical-bg border border-tactical-border flex flex-col gap-2">
+                      <span className="text-xs font-mono text-amber-400 font-bold uppercase">{t.addExerciseBtn}</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <input
+                          type="text"
+                          placeholder={t.exerciseName}
+                          value={exNameInput}
+                          onChange={e => setExNameInput(e.target.value)}
+                          className="sm:col-span-1 p-2 rounded bg-tactical-card border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                        />
+                        <input
+                          type="number"
+                          placeholder={t.weightKg}
+                          value={exWeightInput}
+                          onChange={e => setExWeightInput(e.target.value)}
+                          className="p-2 rounded bg-tactical-card border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                        />
+                        <input
+                          type="number"
+                          placeholder={t.sets}
+                          value={exSetsInput}
+                          onChange={e => setExSetsInput(e.target.value)}
+                          className="p-2 rounded bg-tactical-card border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                        />
+                        <input
+                          type="number"
+                          placeholder={t.reps}
+                          value={exRepsInput}
+                          onChange={e => setExRepsInput(e.target.value)}
+                          className="p-2 rounded bg-tactical-card border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                        />
+                      </div>
+                      <button
+                        onClick={() => addExerciseSet(currentDateKey, exNameInput, exWeightInput, exSetsInput || "1", exRepsInput || "1")}
+                        className="py-2 px-4 rounded bg-tactical-khaki text-black font-mono text-xs font-extrabold hover:bg-amber-300 transition flex items-center justify-center gap-1.5"
+                      >
+                        <Plus className="w-4 h-4 stroke-[3]" />
+                        <span>LOG EXERCISE SET</span>
+                      </button>
+                    </div>
+
+                    {todayLog.workoutLogs && todayLog.workoutLogs.length > 0 && (
+                      <div className="space-y-2">
+                        <span className="text-xs font-mono text-tactical-muted uppercase font-bold">LOGGED WORKOUT SESSIONS FOR TODAY</span>
+                        <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                          {todayLog.workoutLogs.map(w => (
+                            <div key={w.id} className="p-2 rounded bg-tactical-bg border border-tactical-border flex items-center justify-between gap-2 text-xs font-mono">
+                              <div className="flex items-center gap-2">
+                                <span className="text-amber-400 font-bold">{w.timestamp}</span>
+                                <span className="font-semibold text-slate-200">{w.name}:</span>
+                                <span className="text-emerald-400 font-bold">{w.weight} kg</span>
+                                <span className="text-tactical-muted">x {w.sets} sets x {w.reps} reps</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-tactical-khaki font-bold">({w.weight * w.sets * w.reps} kg vol)</span>
+                                <button
+                                  onClick={() => deleteWorkoutLog(currentDateKey, w.id)}
+                                  className="text-tactical-muted hover:text-red-400 transition"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
+
                 </div>
 
                 {/* RIGHT COLUMN: TIMER & DEBRIEF NOTES */}
@@ -837,7 +1580,7 @@
                       {[30, 60, 90, 120].map(s => (
                         <button
                           key={s}
-                          onClick={() => { setTimerSec(s); setTimerRunning(true); playBeep("click", soundEnabled); }}
+                          onClick={() => { setTimerSec(s); setTimerRunning(true); playMilitarySound("sonar", soundEnabled); }}
                           className="py-1.5 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-slate-300 font-bold transition"
                         >
                           {s}s
@@ -847,7 +1590,7 @@
 
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => { setTimerRunning(!timerRunning); playBeep("click", soundEnabled); }}
+                        onClick={() => { setTimerRunning(!timerRunning); playMilitarySound("sonar", soundEnabled); }}
                         className={`w-full py-2 rounded font-mono font-bold text-xs flex items-center justify-center gap-2 transition ${
                           timerRunning ? 'bg-amber-500 text-black' : 'bg-tactical-olive text-white hover:bg-tactical-olive/80'
                         }`}
@@ -902,7 +1645,6 @@
             {/* TAB 2: TACTICAL CALENDAR & DEEP LOG INSPECTOR */}
             {activeTab === "calendar" && (
               <div className="flex flex-col gap-6">
-                {/* CALENDAR HEADER CONTROLS */}
                 <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <CalendarIcon className="w-6 h-6 text-amber-400" />
@@ -911,7 +1653,7 @@
                         {calendarMonth.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' })}
                       </h2>
                       <p className="text-xs text-tactical-muted font-mono">
-                        Select any date cell to deeply inspect logs, footprints & completion status
+                        Select any date cell to deeply inspect logs, footprints, weight matrix & body info
                       </p>
                     </div>
                   </div>
@@ -922,7 +1664,7 @@
                         const d = new Date(calendarMonth);
                         d.setMonth(d.getMonth() - 1);
                         setCalendarMonth(d);
-                        playBeep("click", soundEnabled);
+                        playMilitarySound("click", soundEnabled);
                       }}
                       className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-slate-300 hover:text-white transition"
                     >
@@ -931,7 +1673,7 @@
                     <button
                       onClick={() => {
                         setCalendarMonth(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
-                        playBeep("click", soundEnabled);
+                        playMilitarySound("click", soundEnabled);
                       }}
                       className="px-3 py-1.5 rounded bg-tactical-olive text-white font-mono text-xs font-bold transition"
                     >
@@ -942,7 +1684,7 @@
                         const d = new Date(calendarMonth);
                         d.setMonth(d.getMonth() + 1);
                         setCalendarMonth(d);
-                        playBeep("click", soundEnabled);
+                        playMilitarySound("click", soundEnabled);
                       }}
                       className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-slate-300 hover:text-white transition"
                     >
@@ -953,31 +1695,27 @@
 
                 {/* MONTHLY GRID */}
                 <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border">
-                  {/* DAYS OF WEEK HEADER */}
                   <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-mono font-bold text-tactical-khaki border-b border-tactical-border pb-2">
                     {[t.daysMon, t.daysTue, t.daysWed, t.daysThu, t.daysFri, t.daysSat, t.daysSun].map((dayName, idx) => (
                       <div key={idx} className="py-1">{dayName}</div>
                     ))}
                   </div>
 
-                  {/* DAYS GRID CALCULATION */}
                   {(() => {
                     const year = calendarMonth.getFullYear();
                     const month = calendarMonth.getMonth();
                     const firstDayInstance = new Date(year, month, 1);
                     const lastDayInstance = new Date(year, month + 1, 0);
                     
-                    let firstDayIndex = (firstDayInstance.getDay() + 6) % 7; // Mon = 0
+                    let firstDayIndex = (firstDayInstance.getDay() + 6) % 7;
                     const totalDaysInMonth = lastDayInstance.getDate();
 
                     const dayCells = [];
 
-                    // Blank leading padding
                     for (let i = 0; i < firstDayIndex; i++) {
-                      dayCells.push(<div key={`blank-${i}`} className="h-28 rounded-lg bg-tactical-bg/40 border border-transparent"></div>);
+                      dayCells.push(<div key={`blank-${i}`} className="h-32 rounded-lg bg-tactical-bg/40 border border-transparent"></div>);
                     }
 
-                    // Actual Days
                     for (let d = 1; d <= totalDaysInMonth; d++) {
                       const dateObj = new Date(year, month, d);
                       const dateKey = formatDateKey(dateObj);
@@ -990,12 +1728,13 @@
                       const percent = Math.round((completedCount / totalCount) * 100) || 0;
                       const hasFootsteps = log.footsteps && log.footsteps.length > 0;
                       const hasNotes = log.notes && log.notes.trim().length > 0;
+                      const dayTonnage = (log.workoutLogs || []).reduce((acc, w) => acc + (w.weight * w.sets * w.reps), 0);
 
                       dayCells.push(
                         <div
                           key={dateKey}
                           onClick={() => openInspectorForDate(dateKey)}
-                          className={`h-28 p-2 rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 group relative ${
+                          className={`h-32 p-2.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 group relative ${
                             isToday
                               ? 'bg-tactical-khaki/10 border-tactical-khaki ring-1 ring-tactical-khaki'
                               : percent === 100
@@ -1003,7 +1742,6 @@
                               : 'bg-tactical-bg border-tactical-border hover:border-tactical-borderBright hover:bg-tactical-card'
                           }`}
                         >
-                          {/* TOP BAR */}
                           <div className="flex items-center justify-between font-mono">
                             <span className={`text-sm font-extrabold ${isToday ? 'text-amber-400 font-black' : 'text-slate-200'}`}>
                               {d}
@@ -1013,7 +1751,6 @@
                             </span>
                           </div>
 
-                          {/* MIDDLE INDICATORS */}
                           <div className="space-y-1">
                             <div className="flex items-center justify-between text-[11px] font-mono">
                               <span className="text-tactical-muted">Log:</span>
@@ -1022,16 +1759,20 @@
                               </span>
                             </div>
 
-                            {/* MINI PROGRESS BAR */}
                             <div className="h-1.5 w-full bg-tactical-bg rounded-full overflow-hidden border border-tactical-border">
                               <div
                                 className={`h-full transition-all duration-300 ${percent === 100 ? 'bg-emerald-400' : 'bg-amber-400'}`}
                                 style={{ width: `${percent}%` }}
                               ></div>
                             </div>
+
+                            {dayTonnage > 0 && (
+                              <div className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30 truncate">
+                                🏋️ {dayTonnage}kg vol
+                              </div>
+                            )}
                           </div>
 
-                          {/* FOOTER BADGES */}
                           <div className="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-tactical-border/40">
                             <div className="flex items-center gap-1 text-amber-400">
                               {hasFootsteps && (
@@ -1062,7 +1803,232 @@
               </div>
             )}
 
-            {/* TAB 3: STATS & CYCLE ANALYTICS */}
+            {/* TAB 3: BODY INFO & US NAVY FAT CALCULATOR */}
+            {activeTab === "body" && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                {/* LEFT: BODY CALCULATOR FORM & REAL-TIME BIO MATRIX */}
+                <div className="lg:col-span-2 flex flex-col gap-6">
+
+                  {/* CALCULATOR INPUT CARD */}
+                  <div className="p-5 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-5">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-tactical-border pb-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <Scale className="w-6 h-6 text-cyan-400" />
+                          <h2 className="font-extrabold text-lg text-cyan-400 font-mono tracking-wider uppercase">
+                            {t.bodyTitle}
+                          </h2>
+                        </div>
+                        <p className="text-xs text-tactical-muted font-mono mt-1">
+                          {t.bodySubtitle}
+                        </p>
+                      </div>
+
+                      {/* UNITS & GENDER TOGGLES */}
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <div className="bg-tactical-bg p-1 rounded border border-tactical-border flex items-center gap-1">
+                          <button
+                            onClick={() => { setBodyUnit("metric"); playMilitarySound("click", soundEnabled); }}
+                            className={`px-2.5 py-1 rounded font-bold transition ${bodyUnit === 'metric' ? 'bg-cyan-500 text-black' : 'text-slate-400'}`}
+                          >
+                            METRIC (kg/cm)
+                          </button>
+                          <button
+                            onClick={() => { setBodyUnit("imperial"); playMilitarySound("click", soundEnabled); }}
+                            className={`px-2.5 py-1 rounded font-bold transition ${bodyUnit === 'imperial' ? 'bg-cyan-500 text-black' : 'text-slate-400'}`}
+                          >
+                            IMPERIAL (lbs/in)
+                          </button>
+                        </div>
+
+                        <div className="bg-tactical-bg p-1 rounded border border-tactical-border flex items-center gap-1">
+                          <button
+                            onClick={() => { setBodyGender("male"); playMilitarySound("click", soundEnabled); }}
+                            className={`px-2.5 py-1 rounded font-bold transition ${bodyGender === 'male' ? 'bg-amber-400 text-black' : 'text-slate-400'}`}
+                          >
+                            MALE
+                          </button>
+                          <button
+                            onClick={() => { setBodyGender("female"); playMilitarySound("click", soundEnabled); }}
+                            className={`px-2.5 py-1 rounded font-bold transition ${bodyGender === 'female' ? 'bg-amber-400 text-black' : 'text-slate-400'}`}
+                          >
+                            FEMALE
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* INPUT FIELDS MATRIX */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-mono text-slate-300 font-bold flex items-center gap-1.5">
+                          <Scale className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>{t.labelWeight} ({bodyUnit === 'metric' ? 'kg' : 'lbs'})</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={bodyWeight}
+                          onChange={e => setBodyWeight(e.target.value)}
+                          className="p-3 rounded-lg bg-tactical-bg border border-tactical-border focus:border-cyan-400 text-sm font-mono text-slate-100 outline-none font-bold"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-mono text-slate-300 font-bold flex items-center gap-1.5">
+                          <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>{t.labelHeight} ({bodyUnit === 'metric' ? 'cm' : 'in'})</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={bodyHeight}
+                          onChange={e => setBodyHeight(e.target.value)}
+                          className="p-3 rounded-lg bg-tactical-bg border border-tactical-border focus:border-cyan-400 text-sm font-mono text-slate-100 outline-none font-bold"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-mono text-slate-300 font-bold flex items-center gap-1.5">
+                          <Target className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>{t.labelNeck} ({bodyUnit === 'metric' ? 'cm' : 'in'})</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={bodyNeck}
+                          onChange={e => setBodyNeck(e.target.value)}
+                          className="p-3 rounded-lg bg-tactical-bg border border-tactical-border focus:border-cyan-400 text-sm font-mono text-slate-100 outline-none font-bold"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-mono text-slate-300 font-bold flex items-center gap-1.5">
+                          <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>{t.labelWaist} ({bodyUnit === 'metric' ? 'cm' : 'in'})</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={bodyWaist}
+                          onChange={e => setBodyWaist(e.target.value)}
+                          className="p-3 rounded-lg bg-tactical-bg border border-tactical-border focus:border-cyan-400 text-sm font-mono text-slate-100 outline-none font-bold"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-mono text-slate-300 font-bold flex items-center gap-1.5">
+                          <HeartPulse className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>{t.labelHip} ({bodyUnit === 'metric' ? 'cm' : 'in'})</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={bodyHip}
+                          onChange={e => setBodyHip(e.target.value)}
+                          className="p-3 rounded-lg bg-tactical-bg border border-tactical-border focus:border-cyan-400 text-sm font-mono text-slate-100 outline-none font-bold"
+                        />
+                      </div>
+
+                      <div className="flex flex-col justify-end">
+                        <button
+                          onClick={() => saveBodyMetricsToLog(currentDateKey)}
+                          className="w-full py-3 px-4 rounded-lg bg-cyan-500 text-black font-mono text-xs font-extrabold hover:bg-cyan-400 transition flex items-center justify-center gap-2 shadow-lg"
+                        >
+                          <CheckCircle2 className="w-4 h-4 stroke-[3]" />
+                          <span>{t.saveBodyBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* REAL-TIME BIO-STAT DISPLAY CARDS */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                      <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-1 military-corner">
+                        <span className="text-[11px] font-mono text-tactical-muted uppercase font-bold">{t.calcBodyFat}</span>
+                        <div className="text-3xl font-extrabold font-mono text-amber-400 mt-1">
+                          {calculatedBodyMetrics.fatPercent}%
+                        </div>
+                        <span className="text-[10px] font-mono text-tactical-brightOlive">US Navy Formula</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-1 military-corner">
+                        <span className="text-[11px] font-mono text-tactical-muted uppercase font-bold">{t.calcLbm}</span>
+                        <div className="text-3xl font-extrabold font-mono text-emerald-400 mt-1">
+                          {calculatedBodyMetrics.lbm} <span className="text-sm">{bodyUnit === 'metric' ? 'kg' : 'lbs'}</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-tactical-muted">Pure Muscle & Bone</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-1 military-corner">
+                        <span className="text-[11px] font-mono text-tactical-muted uppercase font-bold">{t.calcBmi}</span>
+                        <div className="text-3xl font-extrabold font-mono text-cyan-400 mt-1">
+                          {calculatedBodyMetrics.bmi}
+                        </div>
+                        <span className="text-[10px] font-mono text-amber-300 font-bold">{calculatedBodyMetrics.bmiCategory}</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-1 military-corner">
+                        <span className="text-[11px] font-mono text-tactical-muted uppercase font-bold">{t.calcTdee}</span>
+                        <div className="text-3xl font-extrabold font-mono text-amber-400 mt-1">
+                          {calculatedBodyMetrics.tdee} <span className="text-sm">kcal</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-tactical-muted">Operator Energy Need</span>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+                {/* RIGHT: HISTORICAL BODY METRICS LOG TABLE & TRENDS */}
+                <div className="flex flex-col gap-4">
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-3 flex-1">
+                    <div className="flex items-center justify-between border-b border-tactical-border pb-3">
+                      <div className="flex items-center gap-2">
+                        <TrendingUp className="w-5 h-5 text-cyan-400" />
+                        <h3 className="font-mono text-xs font-bold text-cyan-400 tracking-wider uppercase">{t.bodyHistoryTitle}</h3>
+                      </div>
+                      <span className="text-[10px] font-mono text-tactical-muted">{bodyHistoryEntries.length} LOGS</span>
+                    </div>
+
+                    {bodyHistoryEntries.length === 0 ? (
+                      <div className="p-6 text-center text-xs font-mono text-tactical-muted italic flex-1 flex items-center justify-center">
+                        {t.noBodyHistory}
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-h-[550px] overflow-y-auto pr-1">
+                        {bodyHistoryEntries.map((bh) => (
+                          <div key={bh.dateKey} className="p-3 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col gap-2 font-mono text-xs">
+                            <div className="flex items-center justify-between border-b border-tactical-border/40 pb-1.5">
+                              <span className="text-amber-400 font-bold">{bh.dateKey}</span>
+                              <span className="text-tactical-muted text-[10px]">{bh.timestamp}</span>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                              <div className="p-1.5 bg-tactical-card rounded border border-tactical-border">
+                                <span className="text-tactical-muted text-[9px] block">WEIGHT</span>
+                                <span className="font-bold text-slate-200">{bh.weight} {bh.unit === 'metric' ? 'kg' : 'lbs'}</span>
+                              </div>
+                              <div className="p-1.5 bg-tactical-card rounded border border-tactical-border">
+                                <span className="text-tactical-muted text-[9px] block">BODY FAT</span>
+                                <span className="font-bold text-amber-400">{bh.fatPercent}%</span>
+                              </div>
+                              <div className="p-1.5 bg-tactical-card rounded border border-tactical-border">
+                                <span className="text-tactical-muted text-[9px] block">LEAN MASS</span>
+                                <span className="font-bold text-emerald-400">{bh.lbm} {bh.unit === 'metric' ? 'kg' : 'lbs'}</span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB 4: STATS & CYCLE ANALYTICS */}
             {activeTab === "stats" && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="p-5 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-2">
@@ -1097,14 +2063,17 @@
 
                 <div className="p-5 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-2">
                   <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs font-bold uppercase">
-                    <Footprints className="w-5 h-5" />
-                    <span>FOOTSTEPS TIMESTAMPED</span>
+                    <Dumbbell className="w-5 h-5" />
+                    <span>CUMULATIVE WEIGHT LIFTED</span>
                   </div>
                   <div className="text-4xl font-extrabold font-mono text-cyan-400 mt-1">
-                    {Object.values(logsMap).reduce((acc, l) => acc + (l.footsteps?.length || 0), 0)}
+                    {Object.values(logsMap).reduce((acc, l) => {
+                      const vol = (l.workoutLogs || []).reduce((sum, w) => sum + (w.weight * w.sets * w.reps), 0);
+                      return acc + vol;
+                    }, 0).toLocaleString()} kg
                   </div>
                   <p className="text-xs text-tactical-muted font-mono">
-                    Verified footstep events across all history
+                    Total tonnage volume logged across all workouts
                   </p>
                 </div>
               </div>
@@ -1120,6 +2089,7 @@
             const completedCount = Object.values(log.items || {}).filter(Boolean).length;
             const totalCount = plan.objectives.length;
             const percent = Math.round((completedCount / totalCount) * 100) || 0;
+            const inspectTonnage = (log.workoutLogs || []).reduce((acc, w) => acc + (w.weight * w.sets * w.reps), 0);
 
             return (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
@@ -1154,14 +2124,16 @@
                     </button>
                   </div>
 
-                  {/* MODAL BODY (SCROLLABLE) */}
+                  {/* MODAL BODY */}
                   <div className="p-5 overflow-y-auto space-y-6 flex-1">
 
-                    {/* OVERRIDE PLAN ROTATION */}
                     <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
                         <span className="text-xs font-mono text-tactical-muted uppercase font-bold">{t.selectPlan}</span>
                         <p className="text-sm font-semibold text-slate-200">{t[plan.nameKey]}</p>
+                        <span className="text-xs font-mono text-emerald-400 font-bold block mt-1">
+                          🏋️ Total Volume Lifted: {inspectTonnage.toLocaleString()} kg
+                        </span>
                       </div>
                       <div className="flex items-center gap-1 font-mono text-xs">
                         {["A", "B", "C", "D"].map(pCode => (
@@ -1180,7 +2152,49 @@
                       </div>
                     </div>
 
-                    {/* OBJECTIVES VERIFICATION LIST */}
+                    <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border flex flex-col gap-2">
+                      <span className="text-xs font-mono text-amber-400 font-bold uppercase tracking-wider">TACTICAL PROGRAM SPECIFICATIONS ({plan.code})</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+                        <div className="p-2 rounded bg-tactical-bg border border-tactical-border">
+                          <span className="text-tactical-muted block text-[10px]">COMBAT DRILL:</span>
+                          <span className="text-slate-200 font-semibold">{plan.combatFocus}</span>
+                        </div>
+                        <div className="p-2 rounded bg-tactical-bg border border-tactical-border">
+                          <span className="text-tactical-muted block text-[10px]">SIDEARM PROTOCOL:</span>
+                          <span className="text-slate-200 font-semibold">{plan.weaponFocus}</span>
+                        </div>
+                        <div className="p-2 rounded bg-tactical-bg border border-tactical-border">
+                          <span className="text-tactical-muted block text-[10px]">MOBILITY & FLOW:</span>
+                          <span className="text-slate-200 font-semibold">{plan.mobilityFocus}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* RECORDED BODY LOG FOR THIS DATE IF AVAILABLE */}
+                    {log.bodyLog && (
+                      <div className="p-4 rounded-xl bg-tactical-bg border border-cyan-500/40 space-y-2">
+                        <span className="text-xs font-mono text-cyan-400 font-bold uppercase tracking-wider">BODY METRICS RECORDED FOR THIS DATE</span>
+                        <div className="grid grid-cols-4 gap-2 text-center text-xs font-mono">
+                          <div className="p-2 rounded bg-tactical-card border border-tactical-border">
+                            <span className="text-[10px] text-tactical-muted block">WEIGHT</span>
+                            <span className="font-bold text-slate-100">{log.bodyLog.weight} {log.bodyLog.unit === 'metric' ? 'kg' : 'lbs'}</span>
+                          </div>
+                          <div className="p-2 rounded bg-tactical-card border border-tactical-border">
+                            <span className="text-[10px] text-tactical-muted block">BODY FAT</span>
+                            <span className="font-bold text-amber-400">{log.bodyLog.fatPercent}%</span>
+                          </div>
+                          <div className="p-2 rounded bg-tactical-card border border-tactical-border">
+                            <span className="text-[10px] text-tactical-muted block">LEAN MASS</span>
+                            <span className="font-bold text-emerald-400">{log.bodyLog.lbm} {log.bodyLog.unit === 'metric' ? 'kg' : 'lbs'}</span>
+                          </div>
+                          <div className="p-2 rounded bg-tactical-card border border-tactical-border">
+                            <span className="text-[10px] text-tactical-muted block">BMI</span>
+                            <span className="font-bold text-cyan-400">{log.bodyLog.bmi}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs font-mono text-tactical-muted">
                         <span className="uppercase font-bold tracking-wider">OBJECTIVES CHECKLIST ({completedCount}/{totalCount})</span>
@@ -1196,23 +2210,104 @@
                           <div
                             key={obj.id}
                             onClick={() => toggleObjective(inspectingDateKey, obj.id, titleText)}
-                            className={`p-3.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
+                            className={`p-3.5 rounded-xl border transition cursor-pointer flex flex-col gap-2 ${
                               isDone ? 'bg-tactical-olive/20 border-tactical-olive text-slate-100' : 'bg-tactical-bg border-tactical-border text-slate-300 hover:border-tactical-borderBright'
                             }`}
                           >
-                            <div className="flex items-center gap-3">
-                              <IconComp className={`w-5 h-5 ${isDone ? 'text-amber-400' : 'text-tactical-muted'}`} />
-                              <span className="text-sm font-semibold">{titleText}</span>
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <IconComp className={`w-5 h-5 ${isDone ? 'text-amber-400' : 'text-tactical-muted'}`} />
+                                <span className="text-sm font-semibold">{titleText}</span>
+                              </div>
+                              <div className={`w-6 h-6 rounded flex items-center justify-center border ${isDone ? 'bg-amber-400 border-amber-400 text-black' : 'border-tactical-border'}`}>
+                                {isDone && <Check className="w-4 h-4 stroke-[3]" />}
+                              </div>
                             </div>
-                            <div className={`w-6 h-6 rounded flex items-center justify-center border ${isDone ? 'bg-amber-400 border-amber-400 text-black' : 'border-tactical-border'}`}>
-                              {isDone && <Check className="w-4 h-4 stroke-[3]" />}
+                            <div className="text-xs font-mono text-tactical-muted bg-tactical-card/60 px-2.5 py-1 rounded">
+                              <span className="text-amber-400/90 font-bold">SPEC:</span> {obj.detail}
                             </div>
                           </div>
                         );
                       })}
                     </div>
 
-                    {/* FOOTSTEPS TIMELINE LOG */}
+                    <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-amber-400 font-mono text-xs font-bold uppercase">
+                          <Dumbbell className="w-4 h-4" />
+                          <span>WEIGHTLIFTING LOG MATRIX FOR THIS DATE</span>
+                        </div>
+                        <span className="text-xs font-mono text-emerald-400 font-bold">{inspectTonnage} kg Volume</span>
+                      </div>
+
+                      <div className="p-3 rounded-lg bg-tactical-card border border-tactical-border flex flex-col gap-2">
+                        <span className="text-[11px] font-mono text-slate-300 font-bold uppercase">LOG NEW WORKOUT SET</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                          <input
+                            type="text"
+                            placeholder={t.exerciseName}
+                            value={exNameInput}
+                            onChange={e => setExNameInput(e.target.value)}
+                            className="p-2 rounded bg-tactical-bg border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                          />
+                          <input
+                            type="number"
+                            placeholder={t.weightKg}
+                            value={exWeightInput}
+                            onChange={e => setExWeightInput(e.target.value)}
+                            className="p-2 rounded bg-tactical-bg border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                          />
+                          <input
+                            type="number"
+                            placeholder={t.sets}
+                            value={exSetsInput}
+                            onChange={e => setExSetsInput(e.target.value)}
+                            className="p-2 rounded bg-tactical-bg border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                          />
+                          <input
+                            type="number"
+                            placeholder={t.reps}
+                            value={exRepsInput}
+                            onChange={e => setExRepsInput(e.target.value)}
+                            className="p-2 rounded bg-tactical-bg border border-tactical-border focus:border-tactical-khaki text-xs font-mono outline-none text-slate-200"
+                          />
+                        </div>
+                        <button
+                          onClick={() => addExerciseSet(inspectingDateKey, exNameInput, exWeightInput, exSetsInput || "1", exRepsInput || "1")}
+                          className="py-1.5 px-3 rounded bg-tactical-khaki text-black font-mono text-xs font-extrabold hover:bg-amber-300 transition flex items-center justify-center gap-1"
+                        >
+                          <Plus className="w-4 h-4 stroke-[3]" />
+                          <span>LOG EXERCISE SET</span>
+                        </button>
+                      </div>
+
+                      {log.workoutLogs && log.workoutLogs.length > 0 ? (
+                        <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                          {log.workoutLogs.map(w => (
+                            <div key={w.id} className="p-2 rounded bg-tactical-card border border-tactical-border flex items-center justify-between gap-2 text-xs font-mono">
+                              <div className="flex items-center gap-2">
+                                <span className="text-amber-400 font-bold">{w.timestamp}</span>
+                                <span className="font-semibold text-slate-200">{w.name}:</span>
+                                <span className="text-emerald-400 font-bold">{w.weight} kg</span>
+                                <span className="text-tactical-muted">x {w.sets} sets x {w.reps} reps</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-tactical-khaki font-bold">({w.weight * w.sets * w.reps} kg vol)</span>
+                                <button
+                                  onClick={() => deleteWorkoutLog(inspectingDateKey, w.id)}
+                                  className="text-tactical-muted hover:text-red-400 transition"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs font-mono text-tactical-muted italic text-center py-1">No weightlifting sets recorded for this date yet.</p>
+                      )}
+                    </div>
+
                     <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -1224,7 +2319,7 @@
                             onClick={() => clearFootsteps(inspectingDateKey)}
                             className="text-[10px] font-mono text-red-400 hover:underline flex items-center gap-1"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                             <span>CLEAR LOGS</span>
                           </button>
                         )}
@@ -1249,7 +2344,6 @@
                       )}
                     </div>
 
-                    {/* DAILY DEBRIEF NOTES */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-400">
                         <FileText className="w-4 h-4" />
@@ -1265,7 +2359,6 @@
 
                   </div>
 
-                  {/* MODAL FOOTER */}
                   <div className="p-4 border-t border-tactical-border bg-tactical-bg flex items-center justify-end">
                     <button
                       onClick={() => setInspectModalOpen(false)}
