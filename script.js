@@ -184,14 +184,75 @@ const AR_TEXT = {
 };
 
 const UI = {
-  en: { subtitle: "Daily Mission Log", streak: "Streak", date: "Date", language: "Language", todayOperation: "Today's Operation", objectives: "Objectives — Complete All Five", footer: "Tap a mission to expand it. Progress saves automatically on this device.", following: "Following today's suggested rotation.", switched: "Suggested rotation today: {plan} (you switched manually).", add: "+ Add item", itemPlaceholder: "Type an exercise or task…", notePlaceholder: "Add a short focus tag…", markDone: "Mark item done", reference: "See reference images", remove: "Remove item", complete: "COMPLETE", restWord: "REST" },
-  ar: { subtitle: "سجل المهام اليومي", streak: "السلسلة", date: "التاريخ", language: "اللغة", todayOperation: "مهمة اليوم", objectives: "الأهداف — أكمل المهام الخمس", footer: "اضغط على المهمة لفتحها. يُحفظ تقدمك تلقائيًا على هذا الجهاز.", following: "تتبع دورة اليوم المقترحة.", switched: "الدورة المقترحة اليوم: {plan} (تم التغيير يدويًا).", add: "+ إضافة عنصر", itemPlaceholder: "اكتب تمرينًا أو مهمة…", notePlaceholder: "أضف وسم تركيز قصير…", markDone: "وضع علامة تم", reference: "عرض صور مرجعية", remove: "حذف العنصر", complete: "مكتمل", restWord: "راحة" }
+  en: {
+    subtitle: "Daily Mission Log",
+    streak: "Streak",
+    date: "Date",
+    language: "Language",
+    todayOperation: "Today's Operation",
+    objectives: "Objectives — Complete All Five",
+    footer: "Tap a mission to expand it. Tap any calendar day for deep logs & footsteps.",
+    following: "Following today's suggested rotation.",
+    switched: "Suggested rotation today: {plan} (you switched manually).",
+    add: "+ Add item",
+    itemPlaceholder: "Type an exercise or task…",
+    notePlaceholder: "Add a short focus tag…",
+    markDone: "Mark item done",
+    reference: "See reference images",
+    remove: "Remove item",
+    complete: "COMPLETE",
+    restWord: "REST",
+    calendarTitle: "Mission Calendar & Footsteps",
+    prevMonth: "Prev",
+    nextMonth: "Next",
+    noLog: "No log recorded yet for this date.",
+    stepsCompleted: "Steps completed",
+    missionsCompleted: "Missions complete",
+    doneLabel: "DONE",
+    pendingLabel: "PENDING",
+    loadIntoToday: "Load plan into today",
+    closeInspector: "Close"
+  },
+  ar: {
+    subtitle: "سجل المهام اليومي",
+    streak: "السلسلة",
+    date: "التاريخ",
+    language: "اللغة",
+    todayOperation: "مهمة اليوم",
+    objectives: "الأهداف — أكمل المهام الخمس",
+    footer: "اضغط على المهمة لفتحها. اضغط على أي يوم في التقويم لعرض السجل الكامل والخطوات.",
+    following: "تتبع دورة اليوم المقترحة.",
+    switched: "الدورة المقترحة اليوم: {plan} (تم التغيير يدويًا).",
+    add: "+ إضافة عنصر",
+    itemPlaceholder: "اكتب تمرينًا أو مهمة…",
+    notePlaceholder: "أضف وسم تركيز قصير…",
+    markDone: "وضع علامة تم",
+    reference: "عرض صور مرجعية",
+    remove: "حذف العنصر",
+    complete: "مكتمل",
+    restWord: "راحة",
+    calendarTitle: "تقويم المهام وسجل الخطوات",
+    prevMonth: "السابق",
+    nextMonth: "التالي",
+    noLog: "لا يوجد سجل محفوظ لهذا التاريخ بعد.",
+    stepsCompleted: "الخطوات المكتملة",
+    missionsCompleted: "المهام المكتملة",
+    doneLabel: "منجز",
+    pendingLabel: "متبقي",
+    loadIntoToday: "تحميل الخطة لليوم",
+    closeInspector: "إغلاق"
+  }
 };
 
 const STORAGE_KEY = "major-app-data", LANG_KEY = "major-app-lang";
-const DATA_VERSION = "2026-11-27-002"; // bump whenever DEFAULT_PLANS changes
+const DATA_VERSION = "2026-11-27-003"; // bump whenever DEFAULT_PLANS or log schema changes
 let lang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en";
 const expanded = {};
+
+const nowInit = new Date();
+let calYear = nowInit.getFullYear();
+let calMonth = nowInit.getMonth();
+let selectedDateKey = null;
 
 const t = (key) => UI[lang][key];
 const translate = (value) => lang === "ar" && AR_TEXT[value] !== undefined ? AR_TEXT[value] : value;
@@ -203,8 +264,6 @@ function loadData() {
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (_) {}
   const log = saved && typeof saved.log === "object" && saved.log ? saved.log : {};
 
-  // New published plans (DATA_VERSION changed): replace the saved exercise lists
-  // with DEFAULT_PLANS but keep the daily log so the streak survives.
   const plansAreCurrent = saved?.version === DATA_VERSION &&
     PLAN_ORDER.every((p) => Array.isArray(saved.plans?.[p]));
   const plans = plansAreCurrent ? saved.plans : structuredClone(DEFAULT_PLANS);
@@ -220,28 +279,79 @@ function saveData() { state.version = DATA_VERSION; localStorage.setItem(STORAGE
 function dateKey(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
+function parseDateKey(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
 const todayKey = () => dateKey(new Date());
-function suggestedPlanForToday() {
-  const n = new Date();
-  const days = Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 0, 1)) / 86400000);
+function suggestedPlanForDate(d) {
+  const days = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 86400000);
   return PLAN_ORDER[((days % PLAN_ORDER.length) + PLAN_ORDER.length) % PLAN_ORDER.length];
 }
-
-/* ===== Helpers ===== */
-const findMission = (plan, code) => state.plans[plan].find((m) => m.code === code);
-function getTodayLog() { const key = todayKey(); return state.log[key] ||= { plan: suggestedPlanForToday(), itemsDone: {} }; }
-function getDone(code) {
-  const log = getTodayLog(), items = findMission(log.plan, code).items;
-  const done = log.itemsDone[code] ||= [];
-  while (done.length < items.length) done.push(false);
-  return done.slice(0, items.length);
+function suggestedPlanForToday() {
+  return suggestedPlanForDate(new Date());
 }
-function isComplete(code) { const done = getDone(code); return done.length > 0 && done.every(Boolean); }
+
+/* ===== Helpers & Footstep Timestamps ===== */
+const findMission = (plan, code) => (state.plans[plan] || []).find((m) => m.code === code);
+
+function ensureEntryFootsteps(entry) {
+  entry.footsteps ||= {};
+  return entry.footsteps;
+}
+
+function recordFootstep(entry, code, index, checked) {
+  const steps = ensureEntryFootsteps(entry);
+  const stepKey = `${code}:${index}`;
+  if (checked) {
+    steps[stepKey] = new Date().toISOString();
+  } else {
+    delete steps[stepKey];
+  }
+}
+
+function formatFootstepTime(isoStr) {
+  if (!isoStr) return "";
+  const dt = new Date(isoStr);
+  if (Number.isNaN(dt.getTime())) return "";
+  return dt.toLocaleTimeString(lang === "ar" ? "ar-EG" : undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function getTodayLog() {
+  const key = todayKey();
+  const entry = state.log[key] ||= { plan: suggestedPlanForToday(), itemsDone: {}, footsteps: {} };
+  entry.itemsDone ||= {};
+  entry.footsteps ||= {};
+  return entry;
+}
+
+function getDoneForEntry(entry, code) {
+  const m = findMission(entry.plan, code);
+  if (!m) return [];
+  const done = entry.itemsDone[code] ||= [];
+  while (done.length < m.items.length) done.push(false);
+  return done.slice(0, m.items.length);
+}
+
+function getDone(code) {
+  return getDoneForEntry(getTodayLog(), code);
+}
+
+function isEntryMissionComplete(entry, code) {
+  const done = getDoneForEntry(entry, code);
+  return done.length > 0 && done.every(Boolean);
+}
+
+function isComplete(code) {
+  return isEntryMissionComplete(getTodayLog(), code);
+}
+
 function escapeHtml(value) {
   const span = document.createElement("span");
   span.textContent = value;
   return span.innerHTML.replace(/"/g, "&quot;");
 }
+
 function computeStreak(todayAllDone) {
   let streak = 0;
   const cursor = new Date();
@@ -255,6 +365,183 @@ function computeStreak(todayAllDone) {
     cursor.setDate(cursor.getDate() - 1);
   }
   return streak;
+}
+
+/* ===== Calendar & Deep Log Inspector ===== */
+function ensureCalendarContainers() {
+  let section = document.getElementById("calendar-section");
+  if (!section) {
+    const main = document.querySelector(".dossier-body") || document.body;
+    section = document.createElement("section");
+    section.id = "calendar-section";
+    section.className = "calendar-section";
+    section.setAttribute("aria-label", t("calendarTitle"));
+    section.innerHTML = `
+      <div class="calendar-header">
+        <p class="section-label" id="calendar-heading">${escapeHtml(t("calendarTitle"))}</p>
+        <div class="calendar-nav">
+          <button type="button" id="cal-prev" class="cal-nav-btn">${escapeHtml(t("prevMonth"))}</button>
+          <span id="cal-month-label" class="cal-month-label"></span>
+          <button type="button" id="cal-next" class="cal-nav-btn">${escapeHtml(t("nextMonth"))}</button>
+        </div>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+      <div id="cal-inspector" class="cal-inspector" aria-live="polite"></div>
+    `;
+    main.appendChild(section);
+  }
+  return section;
+}
+
+function getDaySummary(key) {
+  const entry = state.log[key];
+  const d = parseDateKey(key);
+  const plan = entry?.plan || suggestedPlanForDate(d);
+  const missions = state.plans[plan] || [];
+  let totalSteps = 0;
+  let completedSteps = 0;
+  let completedMissions = 0;
+
+  missions.forEach((m) => {
+    const arr = Array.isArray(entry?.itemsDone?.[m.code]) ? entry.itemsDone[m.code] : [];
+    const mTotal = m.items.length;
+    const mDone = arr.slice(0, mTotal).filter(Boolean).length;
+    totalSteps += mTotal;
+    completedSteps += mDone;
+    if (mTotal > 0 && mDone === mTotal) completedMissions++;
+  });
+
+  return {
+    hasLog: !!entry,
+    entry,
+    plan,
+    missions,
+    totalSteps,
+    completedSteps,
+    completedMissions,
+    totalMissions: missions.length,
+    allDone: missions.length > 0 && completedMissions === missions.length
+  };
+}
+
+function renderCalendarInspector(key) {
+  const inspector = document.getElementById("cal-inspector");
+  if (!inspector) return;
+
+  if (!key) {
+    inspector.innerHTML = "";
+    inspector.classList.remove("active");
+    return;
+  }
+
+  inspector.classList.add("active");
+  const summary = getDaySummary(key);
+  const d = parseDateKey(key);
+  const formattedDate = d.toLocaleDateString(lang === "ar" ? "ar-EG" : undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+
+  const footsteps = summary.entry?.footsteps || {};
+  const missionBlocks = summary.missions.map((m) => {
+    const doneArr = Array.isArray(summary.entry?.itemsDone?.[m.code]) ? summary.entry.itemsDone[m.code] : [];
+    const stepsHtml = m.items.map((itemText, idx) => {
+      const checked = !!doneArr[idx];
+      const ts = formatFootstepTime(footsteps[`${m.code}:${idx}`]);
+      return `
+        <li class="inspector-step ${checked ? "step-done" : "step-pending"}">
+          <span class="step-marker">${checked ? "✓" : "○"}</span>
+          <span class="step-label">${escapeHtml(translate(itemText))}</span>
+          <span class="step-status">${checked ? escapeHtml(t("doneLabel")) : escapeHtml(t("pendingLabel"))}${ts ? ` · ${escapeHtml(ts)}` : ""}</span>
+        </li>
+      `;
+    }).join("");
+
+    return `
+      <div class="inspector-mission">
+        <div class="inspector-mission-head">
+          <span class="inspector-code">${escapeHtml(m.code)}</span>
+          <span class="inspector-mission-title">${escapeHtml(translate(m.title))}</span>
+          <span class="inspector-mission-count">${doneArr.slice(0, m.items.length).filter(Boolean).length}/${m.items.length}</span>
+        </div>
+        <div class="inspector-mission-note">${escapeHtml(translate(m.note))}</div>
+        <ul class="inspector-steps">${stepsHtml}</ul>
+      </div>
+    `;
+  }).join("");
+
+  inspector.innerHTML = `
+    <div class="inspector-top">
+      <div>
+        <div class="inspector-date">${escapeHtml(formattedDate)}</div>
+        <div class="inspector-meta">
+          <strong>${escapeHtml(planLabel(summary.plan))}</strong> ·
+          ${escapeHtml(t("missionsCompleted"))}: ${summary.completedMissions}/${summary.totalMissions} ·
+          ${escapeHtml(t("stepsCompleted"))}: ${summary.completedSteps}/${summary.totalSteps}
+        </div>
+      </div>
+      <div class="inspector-actions">
+        ${key !== todayKey() ? `<button type="button" class="inspector-load-btn" data-key="${escapeHtml(key)}">${escapeHtml(t("loadIntoToday"))}</button>` : ""}
+        <button type="button" class="inspector-close-btn">${escapeHtml(t("closeInspector"))}</button>
+      </div>
+    </div>
+    ${!summary.hasLog ? `<p class="inspector-empty">${escapeHtml(t("noLog"))}</p>` : ""}
+    <div class="inspector-missions">${missionBlocks}</div>
+  `;
+}
+
+function renderCalendar() {
+  const section = ensureCalendarContainers();
+  section.setAttribute("aria-label", t("calendarTitle"));
+  document.getElementById("calendar-heading").textContent = t("calendarTitle");
+  document.getElementById("cal-prev").textContent = t("prevMonth");
+  document.getElementById("cal-next").textContent = t("nextMonth");
+
+  const monthLabel = document.getElementById("cal-month-label");
+  const firstOfMonth = new Date(calYear, calMonth, 1);
+  monthLabel.textContent = firstOfMonth.toLocaleDateString(lang === "ar" ? "ar-EG" : undefined, {
+    month: "long",
+    year: "numeric"
+  });
+
+  const grid = document.getElementById("cal-grid");
+  grid.innerHTML = "";
+
+  const startWeekday = firstOfMonth.getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const tKey = todayKey();
+
+  for (let i = 0; i < startWeekday; i++) {
+    const pad = document.createElement("div");
+    pad.className = "cal-day cal-pad";
+    pad.setAttribute("aria-hidden", "true");
+    grid.appendChild(pad);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(calYear, calMonth, day);
+    const key = dateKey(d);
+    const sum = getDaySummary(key);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = [
+      "cal-day",
+      key === tKey ? "is-today" : "",
+      key === selectedDateKey ? "is-selected" : "",
+      sum.allDone ? "is-complete" : (sum.completedSteps > 0 || sum.hasLog ? "has-log" : "")
+    ].filter(Boolean).join(" ");
+    btn.dataset.date = key;
+    btn.innerHTML = `
+      <span class="cal-day-num">${day}</span>
+      <span class="cal-day-plan">${escapeHtml(sum.plan)}</span>
+      <span class="cal-day-steps">${sum.completedSteps}/${sum.totalSteps}</span>
+    `;
+    grid.appendChild(btn);
+  }
+
+  renderCalendarInspector(selectedDateKey);
 }
 
 /* ===== Render ===== */
@@ -292,6 +579,7 @@ function render() {
   });
 
   document.getElementById("streak-value").textContent = computeStreak(missions.every((m) => isComplete(m.code)));
+  renderCalendar();
 }
 
 /* ===== Events ===== */
@@ -319,16 +607,23 @@ document.getElementById("missions").addEventListener("click", (event) => {
     const code = remove.dataset.code, index = +remove.dataset.index;
     findMission(plan, code).items.splice(index, 1);
     (getTodayLog().itemsDone[code] || []).splice(index, 1);
+    delete (getTodayLog().footsteps || {})[`${code}:${index}`];
     saveData(); render();
   }
 });
 
 document.getElementById("missions").addEventListener("change", (event) => {
   if (!event.target.matches(".item-check")) return;
-  const code = event.target.dataset.code, done = getDone(code);
-  done[+event.target.dataset.index] = event.target.checked;
-  getTodayLog().itemsDone[code] = done;
-  saveData(); render();
+  const code = event.target.dataset.code;
+  const idx = +event.target.dataset.index;
+  const checked = event.target.checked;
+  const today = getTodayLog();
+  const done = getDoneForEntry(today, code);
+  done[idx] = checked;
+  today.itemsDone[code] = done;
+  recordFootstep(today, code, idx, checked);
+  saveData();
+  render();
 });
 
 document.getElementById("missions").addEventListener("blur", (event) => {
@@ -340,5 +635,39 @@ document.getElementById("missions").addEventListener("blur", (event) => {
   if (el.matches(".item-text")) m.items[+el.dataset.index] = savedValue; else m.note = savedValue;
   saveData();
 }, true);
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#cal-prev")) {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+    return;
+  }
+  if (event.target.closest("#cal-next")) {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+    return;
+  }
+  const dayBtn = event.target.closest(".cal-day[data-date]");
+  if (dayBtn) {
+    const clickedKey = dayBtn.dataset.date;
+    selectedDateKey = selectedDateKey === clickedKey ? null : clickedKey;
+    renderCalendar();
+    return;
+  }
+  if (event.target.closest(".inspector-close-btn")) {
+    selectedDateKey = null;
+    renderCalendar();
+    return;
+  }
+  const loadBtn = event.target.closest(".inspector-load-btn");
+  if (loadBtn) {
+    const sourceSummary = getDaySummary(loadBtn.dataset.key);
+    getTodayLog().plan = sourceSummary.plan;
+    saveData();
+    render();
+  }
+});
 
 render();
