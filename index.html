@@ -1,61 +1,1290 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191c14">
-<meta name="description" content="MAJOR — a daily mission log for training and mindfulness.">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="color-scheme" content="dark">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="MAJOR">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>MAJOR — Daily Mission Log</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAJOR — Tactical Daily Mission Log & Footstep Inspector</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪖</text></svg>">
+
+  <!-- Google Fonts: Stencil / Tactical typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;800&family=Share+Tech+Mono&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-</head>
-<body>
-  <div class="grain"></div>
-  <header class="dossier-header">
-    <div class="header-left">
-<img class="crest" src="icon.svg" alt="MAJOR guardian emblem" style="width: 2.7rem; height: 2.7rem; object-fit: contain;">      <div class="wordmark"><h1>MAJOR</h1><p class="subtitle" data-i18n="subtitle">Daily Mission Log</p></div>
-    </div>
-    <div class="header-right">
-      <div class="stat-block"><span class="stat-label" data-i18n="streak">Streak</span><span class="stat-value" id="streak-value">0</span></div>
-      <div class="stat-block"><span class="stat-label" data-i18n="date">Date</span><span class="stat-value" id="date-value">--</span></div>
-      <div class="stat-block"><span class="stat-label" data-i18n="language">Language</span><button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">AR</button></div>
-    </div>
-  </header>
-  <main class="dossier-body">
-    <section class="plan-select" aria-label="Choose today's plan">
-      <p class="section-label" data-i18n="todayOperation">Today's Operation</p>
-      <div class="plan-tabs" id="plan-tabs">
-        <button class="plan-stamp" data-plan="A"><span class="plan-letter">A</span><span class="plan-word">MAJOR&nbsp;A</span></button>
-        <button class="plan-stamp" data-plan="B"><span class="plan-letter">B</span><span class="plan-word">MAJOR&nbsp;B</span></button>
-        <button class="plan-stamp" data-plan="C"><span class="plan-letter">C</span><span class="plan-word">MAJOR&nbsp;C</span></button>
-        <button class="plan-stamp" data-plan="D"><span class="plan-letter">D</span><span class="plan-word" data-i18n="restWord">REST</span></button>
-      </div>
-      <p class="suggestion" id="suggestion-text"></p>
-    </section>
-    <section class="mission-list" aria-label="Today's five missions">
-      <p class="section-label" data-i18n="objectives">Objectives — Complete All Five</p>
-      <div id="missions"></div>
-    </section>
-  </main>
-  <footer class="dossier-footer"><p data-i18n="footer">Tap a mission to expand it. Progress saves automatically on this device.</p></footer>
-  <script src="script.js"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js?v=7");
-    });
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tactical: {
+              bg: '#111410',
+              card: '#181d16',
+              border: '#2e382b',
+              borderBright: '#4c5c47',
+              khaki: '#d9a441',
+              olive: '#5f7347',
+              brightOlive: '#86a362',
+              danger: '#d9534f',
+              muted: '#7d8a76',
+              panel: '#141812'
+            }
+          },
+          fontFamily: {
+            mono: ['"JetBrains Mono"', '"Share Tech Mono"', 'monospace'],
+            sans: ['"Chakra Petch"', 'Cairo', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbars & Tactical Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111410;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e382b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5f7347;
+    }
+
+    body {
+      background-color: #111410;
+      color: #e2e8f0;
+      font-family: 'Chakra Petch', 'Cairo', sans-serif;
+      background-image: 
+        radial-gradient(rgba(95, 115, 71, 0.08) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(17, 20, 16, 0.95), rgba(17, 20, 16, 0.98));
+      background-size: 24px 24px, 100% 100%;
+      min-height: 100vh;
+    }
+
+    .scanline {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0, 0, 0, 0.25) 50%,
+        rgba(0, 0, 0, 0.25)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    .military-corner {
+      position: relative;
+    }
+    .military-corner::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; width: 8px; height: 8px;
+      border-top: 2px solid #d9a441;
+      border-left: 2px solid #d9a441;
+    }
+    .military-corner::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; right: -1px; width: 8px; height: 8px;
+      border-bottom: 2px solid #d9a441;
+      border-right: 2px solid #d9a441;
+    }
+
+    .military-corner-tl-tr {
+      position: relative;
+    }
+    .military-corner-tl-tr::before {
+      content: '';
+      position: absolute;
+      top: -1px; right: -1px; width: 8px; height: 8px;
+      border-top: 2px solid #5f7347;
+      border-right: 2px solid #5f7347;
+    }
+
+    .pulse-khaki {
+      animation: pulseKhaki 2s infinite;
+    }
+    @keyframes pulseKhaki {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(217, 164, 65, 0); }
+    }
+  </style>
+
+  <!-- Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.3.1",
+      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react-dom": "https://esm.sh/react-dom@18.3.1",
+      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+      "lucide-react": "https://esm.sh/lucide-react@0.400.0?external=react,react-dom",
+      "canvas-confetti": "https://esm.sh/canvas-confetti@1.9.3"
+    }
   }
-</script>
+  </script>
+
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="select-none overflow-x-hidden antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module" data-presets="react">
+    import React, { useState, useEffect, useMemo, useRef } from "react";
+    import { createRoot } from "react-dom/client";
+    import {
+      Calendar as CalendarIcon,
+      CheckCircle2,
+      Circle,
+      Clock,
+      ChevronLeft,
+      ChevronRight,
+      Shield,
+      Crosshair,
+      Dumbbell,
+      Activity,
+      Brain,
+      Flame,
+      Footprints,
+      FileText,
+      Download,
+      Upload,
+      RotateCcw,
+      Volume2,
+      VolumeX,
+      Layers,
+      Play,
+      Pause,
+      Square,
+      Globe,
+      Settings,
+      Info,
+      Filter,
+      Search,
+      X,
+      Plus,
+      Trash2,
+      Award,
+      Check,
+      AlertTriangle
+    } from "lucide-react";
+    import confetti from "canvas-confetti";
+
+    // --- TRANSLATIONS (EN / AR) ---
+    const i18n = {
+      en: {
+        appTitle: "MAJOR",
+        appSubtitle: "DAILY MISSION LOG & FOOTSTEP INSPECTOR",
+        tabDaily: "DAILY OPERATION",
+        tabCalendar: "TACTICAL CALENDAR",
+        tabStats: "ANALYTICS & STREAKS",
+        cyclePlanA: "PLAN A: PUSH",
+        cyclePlanB: "PLAN B: PULL",
+        cyclePlanC: "PLAN C: LEGS",
+        cyclePlanD: "PLAN D: RECOVERY",
+        objective1: "Martial Arts & Combat Focus",
+        objective2: "Side Weapon & Technical Precision",
+        objective3: "Weight Lifting & Primary Power",
+        objective4: "Body Function, Mobility & Flow",
+        objective5: "Mindfulness & Strategic Debrief",
+        planADesc: "Push day: Striking drills, upper body pressing & high energy deployment.",
+        planBDesc: "Pull day: Grappling fundamentals, pulling power & core stabilization.",
+        planCDesc: "Legs day: Kickboxing stance, explosive lower body & speed mobility.",
+        planDDesc: "Recovery day: Sauna/ice bath, joint mobility, tactical gear care & deep rest.",
+        footstepTitle: "FOOTSTEP TIMELINE LOGS",
+        footstepSubtitle: "Timestamped verification of completed mission parameters",
+        noFootsteps: "No footprints registered for this cycle date yet.",
+        notesTitle: "DAILY MISSION DEBRIEF / NOTES",
+        notesPlaceholder: "Record tactical observations, weights lifted, techniques practiced, or mental state...",
+        completionRatio: "MISSION SUCCESS RATIO",
+        completed: "COMPLETED",
+        pending: "PENDING",
+        today: "TODAY",
+        inspectDate: "INSPECT LOGS",
+        selectPlan: "Active Plan Rotation",
+        customGoal: "Add Custom Tactical Goal",
+        timerTitle: "REST & TACTICAL TIMER",
+        soundOn: "SFX ACTIVE",
+        soundOff: "SFX MUTED",
+        exportData: "EXPORT JSON BACKUP",
+        importData: "IMPORT JSON BACKUP",
+        resetAll: "RESET LOGS",
+        close: "CLOSE",
+        save: "SAVE CHANGES",
+        daysMon: "MON", daysTue: "TUE", daysWed: "WED", daysThu: "THU", daysFri: "FRI", daysSat: "SAT", daysSun: "SUN",
+        langToggle: "العربية",
+        statusFullyCompleted: "OPERATION COMPLETE (100%)",
+        statusPartialCompleted: "IN PROGRESS",
+        statusUnstarted: "UNCHECKED",
+        stepLoggedAt: "Objective marked",
+        stepUncheckedAt: "Objective unmapped"
+      },
+      ar: {
+        appTitle: "المَايْجُور",
+        appSubtitle: "سِجِلُّ المَهَامِّ اليَوْمِيِّ وَمُفَتِّشُ الأَثَرِ",
+        tabDaily: "العَمَلِيَّةُ اليَوْمِيَّةُ",
+        tabCalendar: "الرُّزْنَامَةُ التَّكْتِيكِيَّةُ",
+        tabStats: "الإِحْصَاءَاتُ وَالإِنْجَازُ",
+        cyclePlanA: "الخُطَّة أ: دَفْع (PUSH)",
+        cyclePlanB: "الخُطَّة ب: سَحْب (PULL)",
+        cyclePlanC: "الخُطَّة ج: أَرْجُل (LEGS)",
+        cyclePlanD: "الخُطَّة د: اسْتِشْفَاء (RECOVERY)",
+        objective1: "الفُنُونُ القِتَالِيَّةُ وَالتَّرْكِيزُ",
+        objective2: "السِّلاَحُ الجَانِبِيُّ وَالدِّقَّةُ",
+        objective3: "رَفْعُ الأَثْقَالِ وَالقُوَّةُ الأَسَاسِيَّةُ",
+        objective4: "وَظَائِفُ الجِسْمِ وَالمُرُونَةُ",
+        objective5: "اليَقَظَةُ الذِّهْنِيَّةُ وَالتَّقْرِيرُ",
+        planADesc: "يوم الدفع: تدريبات اللكم، تمارين الجزء العلوي والطاقة العالية.",
+        planBDesc: "يوم السحب: أساسيات الاشتباك، قوة السحب واستقرار الجذع.",
+        planCDesc: "يوم الأرجل: وقفة الركلات، انفجار الساقين والسرعة الحركية.",
+        planDDesc: "يوم الاستشفاء: الساونا، حمام الثلج، مرونة المفاصل والراحة التامة.",
+        footstepTitle: "سِجِلُّ أَقْدَامِ المَهَامِّ (FOOTSTEPS)",
+        footstepSubtitle: "التوثيق الزمني الدقيق لتنفيذ أهداف Mission",
+        noFootsteps: "لم يتم تسجيل أي أثر أو خطوات لهذه التارخ بعد.",
+        notesTitle: "مُلاَحَظَاتٌ وَتَقْرِيرُ العَمَلِيَّةِ",
+        notesPlaceholder: "سجّل الأوزان المرفوعة، التكنيكات الممارسة، أو الملاحظات التكتيكية...",
+        completionRatio: "نِسْبَةُ نَجَاحِ المَهَمَّةِ",
+        completed: "مُكْتَمَل",
+        pending: "قَيْدَ التَّنْفِيذ",
+        today: "اليَوْم",
+        inspectDate: "فَحْصُ السِّجِلِّ",
+        selectPlan: "نظام الخطة النشطة",
+        customGoal: "إضافة هدف تكتيكي خاص",
+        timerTitle: "مُؤَقِّتُ الرَّاحَةِ التَّكْتِيكِيّ",
+        soundOn: "الصَّوْتُ مُفَعَّل",
+        soundOff: "الصَّوْتُ مُعَطَّل",
+        exportData: "تَصْدِيرُ نُسْخَةٍ احْتِيَاطِيَّةٍ",
+        importData: "اسْتِيرَادُ نُسْخَةٍ احْتِيَاطِيَّةٍ",
+        resetAll: "إِعَادَةُ ضَبْطِ السِّجِلاَّتِ",
+        close: "إِغْلاَق",
+        save: "حِفْظُ التَّغْيِيرَاتِ",
+        daysMon: "الإِثْنَيْن", daysTue: "الثُّلاَثَاء", daysWed: "الأَرْبِعَاء", daysThu: "الخَمِيس", daysFri: "الجُمُعَة", daysSat: "السَّبْت", daysSun: "الأَحَد",
+        langToggle: "English",
+        statusFullyCompleted: "العَمَلِيَّةُ مُكْتَمِلَةٌ (100%)",
+        statusPartialCompleted: "قَيْدَ التَّنْفِيذِ",
+        statusUnstarted: "لَمْ تَبْدَأْ",
+        stepLoggedAt: "تم إكمال الهدف في",
+        stepUncheckedAt: "تم إلغاء التحديد في"
+      }
+    };
+
+    // Standard Objectives template per plan
+    const BASE_PLANS = {
+      A: {
+        code: "A",
+        nameKey: "cyclePlanA",
+        descKey: "planADesc",
+        badgeColor: "bg-amber-500/20 text-amber-400 border-amber-500/40",
+        objectives: [
+          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon" },
+          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting" },
+          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow" },
+          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind" }
+        ]
+      },
+      B: {
+        code: "B",
+        nameKey: "cyclePlanB",
+        descKey: "planBDesc",
+        badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
+        objectives: [
+          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon" },
+          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting" },
+          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow" },
+          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind" }
+        ]
+      },
+      C: {
+        code: "C",
+        nameKey: "cyclePlanC",
+        descKey: "planCDesc",
+        badgeColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/40",
+        objectives: [
+          { id: "obj1", titleKey: "objective1", icon: Crosshair, category: "combat" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "weapon" },
+          { id: "obj3", titleKey: "objective3", icon: Dumbbell, category: "lifting" },
+          { id: "obj4", titleKey: "objective4", icon: Activity, category: "flow" },
+          { id: "obj5", titleKey: "objective5", icon: Brain, category: "mind" }
+        ]
+      },
+      D: {
+        code: "D",
+        nameKey: "cyclePlanD",
+        descKey: "planDDesc",
+        badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/40",
+        objectives: [
+          { id: "obj1", titleKey: "objective1", icon: Flame, category: "sauna" },
+          { id: "obj2", titleKey: "objective2", icon: Shield, category: "gear" },
+          { id: "obj3", titleKey: "objective3", icon: Activity, category: "mobility" },
+          { id: "obj4", titleKey: "objective4", icon: Brain, category: "breathing" },
+          { id: "obj5", titleKey: "objective5", icon: FileText, category: "reflection" }
+        ]
+      }
+    };
+
+    // Helper: calculate rotation plan based on epoch day cycle
+    function getAutoPlanForDate(dateObj) {
+      const startEpoch = new Date(2025, 0, 1).getTime();
+      const targetEpoch = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()).getTime();
+      const diffDays = Math.floor((targetEpoch - startEpoch) / (1000 * 60 * 60 * 24));
+      const modulo = ((diffDays % 4) + 4) % 4;
+      return ["A", "B", "C", "D"][modulo];
+    }
+
+    function formatDateKey(dateObj) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Sound FX generator using Web Audio API
+    function playBeep(type = "click", enabled = true) {
+      if (!enabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(800, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        } else if (type === "complete") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    // --- MAIN REACT APP ---
+    function MajorApp() {
+      const [lang, setLang] = useState("en");
+      const [activeTab, setActiveTab] = useState("daily"); // 'daily' | 'calendar' | 'stats'
+      const [soundEnabled, setSoundEnabled] = useState(true);
+
+      // Current Selected Date in View
+      const todayDate = useMemo(() => new Date(), []);
+      const [currentDateKey, setCurrentDateKey] = useState(() => formatDateKey(todayDate));
+
+      // Logs Map: { [dateKey]: { planId: "A", items: { obj1: true, obj2: false }, footsteps: [...], notes: "..." } }
+      const [logsMap, setLogsMap] = useState({});
+
+      // Inspector Modal State
+      const [inspectModalOpen, setInspectModalOpen] = useState(false);
+      const [inspectingDateKey, setInspectingDateKey] = useState(null);
+
+      // Calendar Navigation State
+      const [calendarMonth, setCalendarMonth] = useState(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
+
+      // Timer State
+      const [timerSec, setTimerSec] = useState(0);
+      const [timerRunning, setTimerRunning] = useState(false);
+      const timerRef = useRef(null);
+
+      const t = i18n[lang];
+
+      // Fetch logs from backend Durable Object SQLite on mount + local storage fallback
+      useEffect(() => {
+        const local = localStorage.getItem("MAJOR_APP_LOGS");
+        if (local) {
+          try {
+            setLogsMap(JSON.parse(local));
+          } catch(e) {}
+        }
+
+        fetch("./api/logs")
+          .then(res => res.json())
+          .then(data => {
+            if (data.ok && data.logs) {
+              setLogsMap(prev => {
+                const merged = { ...prev, ...data.logs };
+                localStorage.setItem("MAJOR_APP_LOGS", JSON.stringify(merged));
+                return merged;
+              });
+            }
+          })
+          .catch(() => {});
+      }, []);
+
+      // Persist logs helper
+      const updateLogsState = (newMap) => {
+        setLogsMap(newMap);
+        localStorage.setItem("MAJOR_APP_LOGS", JSON.stringify(newMap));
+      };
+
+      const saveDateLogToBackend = (dateKey, logObject) => {
+        fetch("./api/logs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dateKey,
+            planId: logObject.planId,
+            items: logObject.items,
+            footsteps: logObject.footsteps,
+            notes: logObject.notes
+          })
+        }).catch(() => {});
+      };
+
+      // Timer Effect
+      useEffect(() => {
+        if (timerRunning) {
+          timerRef.current = setInterval(() => {
+            setTimerSec(s => s + 1);
+          }, 1000);
+        } else {
+          clearInterval(timerRef.current);
+        }
+        return () => clearInterval(timerRef.current);
+      }, [timerRunning]);
+
+      const formatTime = (sec) => {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+
+      // Get log object for a given dateKey
+      const getLogForDate = (dateKey) => {
+        if (logsMap[dateKey]) return logsMap[dateKey];
+        const dateObj = new Date(dateKey);
+        const autoPlan = getAutoPlanForDate(isNaN(dateObj.getTime()) ? new Date() : dateObj);
+        return {
+          planId: autoPlan,
+          items: {},
+          footsteps: [],
+          notes: ""
+        };
+      };
+
+      // Toggle objective completed for a specific date
+      const toggleObjective = (dateKey, objId, titleText) => {
+        const currentLog = getLogForDate(dateKey);
+        const isCompleted = !currentLog.items[objId];
+        const nowTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        const newItems = { ...currentLog.items, [objId]: isCompleted };
+
+        const actionText = isCompleted 
+          ? `${t.stepLoggedAt}: "${titleText}"`
+          : `${t.stepUncheckedAt}: "${titleText}"`;
+
+        const newFootstep = {
+          id: Date.now().toString(),
+          timestamp: nowTimeStr,
+          text: actionText,
+          objId,
+          type: isCompleted ? "check" : "uncheck"
+        };
+
+        const newFootsteps = [newFootstep, ...(currentLog.footsteps || [])];
+
+        const updatedLog = {
+          ...currentLog,
+          items: newItems,
+          footsteps: newFootsteps
+        };
+
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+
+        playBeep("click", soundEnabled);
+
+        // Check if 100% completed
+        const plan = BASE_PLANS[updatedLog.planId] || BASE_PLANS.A;
+        const totalCount = plan.objectives.length;
+        const doneCount = Object.values(newItems).filter(Boolean).length;
+        if (doneCount === totalCount && isCompleted) {
+          playBeep("complete", soundEnabled);
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#d9a441', '#5f7347', '#ffffff']
+          });
+        }
+      };
+
+      // Update active plan for a specific date
+      const setDatePlan = (dateKey, newPlanId) => {
+        const currentLog = getLogForDate(dateKey);
+        const updatedLog = { ...currentLog, planId: newPlanId };
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+        playBeep("click", soundEnabled);
+      };
+
+      // Update notes for a specific date
+      const setDateNotes = (dateKey, text) => {
+        const currentLog = getLogForDate(dateKey);
+        const updatedLog = { ...currentLog, notes: text };
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+      };
+
+      // Clear footsteps for a date
+      const clearFootsteps = (dateKey) => {
+        const currentLog = getLogForDate(dateKey);
+        const updatedLog = { ...currentLog, footsteps: [] };
+        const updatedMap = { ...logsMap, [dateKey]: updatedLog };
+        updateLogsState(updatedMap);
+        saveDateLogToBackend(dateKey, updatedLog);
+      };
+
+      // Inspect Date Modal Opener
+      const openInspectorForDate = (dateKey) => {
+        setInspectingDateKey(dateKey);
+        setInspectModalOpen(true);
+        playBeep("click", soundEnabled);
+      };
+
+      // Export Backup
+      const exportJson = () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(logsMap, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `MAJOR_TACTICAL_LOGS_${formatDateKey(new Date())}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+      };
+
+      // Import Backup
+      const importJson = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const imported = JSON.parse(evt.target.result);
+            if (typeof imported === 'object') {
+              const updated = { ...logsMap, ...imported };
+              updateLogsState(updated);
+              fetch("./api/import", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ logs: Object.entries(updated).map(([k, v]) => ({ date_key: k, plan_id: v.planId, items: v.items, footsteps: v.footsteps, notes: v.notes })) })
+              });
+              alert("Tactical logs successfully restored!");
+            }
+          } catch (err) {
+            alert("Invalid JSON backup file format.");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // Today's log data
+      const todayLog = getLogForDate(currentDateKey);
+      const currentPlan = BASE_PLANS[todayLog.planId] || BASE_PLANS.A;
+      const todayCompletedCount = Object.values(todayLog.items || {}).filter(Boolean).length;
+      const todayTotalCount = currentPlan.objectives.length;
+      const todayRatio = Math.round((todayCompletedCount / todayTotalCount) * 100) || 0;
+
+      return (
+        <div className={`min-h-screen text-slate-100 flex flex-col ${lang === 'ar' ? 'font-cairo' : 'font-sans'}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+          <div className="fixed inset-0 scanline opacity-30 z-50 pointer-events-none"></div>
+
+          {/* TOP TACTICAL HEADER */}
+          <header className="border-b border-tactical-border bg-tactical-card/90 backdrop-blur sticky top-0 z-40 px-4 py-3 shadow-lg">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded bg-tactical-khaki/10 border border-tactical-khaki flex items-center justify-center text-tactical-khaki font-black text-xl tracking-wider military-corner">
+                  M
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h1 className="font-extrabold tracking-widest text-lg sm:text-xl text-amber-400">
+                      {t.appTitle}
+                    </h1>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-tactical-olive/30 text-tactical-brightOlive border border-tactical-olive/40">
+                      v2.4 TAC-LOG
+                    </span>
+                  </div>
+                  <p className="text-xs text-tactical-muted font-mono tracking-wide">
+                    {t.appSubtitle}
+                  </p>
+                </div>
+              </div>
+
+              {/* NAV TABS */}
+              <div className="flex items-center gap-1 bg-tactical-bg p-1 rounded-lg border border-tactical-border text-xs sm:text-sm font-semibold">
+                <button
+                  onClick={() => { setActiveTab("daily"); playBeep("click", soundEnabled); }}
+                  className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'daily' ? 'bg-tactical-olive text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <Crosshair className="w-4 h-4" />
+                  <span>{t.tabDaily}</span>
+                </button>
+                <button
+                  onClick={() => { setActiveTab("calendar"); playBeep("click", soundEnabled); }}
+                  className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'calendar' ? 'bg-tactical-khaki text-black font-bold shadow' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <CalendarIcon className="w-4 h-4" />
+                  <span>{t.tabCalendar}</span>
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                </button>
+                <button
+                  onClick={() => { setActiveTab("stats"); playBeep("click", soundEnabled); }}
+                  className={`px-3 py-1.5 rounded flex items-center gap-1.5 transition ${activeTab === 'stats' ? 'bg-tactical-olive text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <Activity className="w-4 h-4" />
+                  <span>{t.tabStats}</span>
+                </button>
+              </div>
+
+              {/* QUICK UTILITIES */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSoundEnabled(!soundEnabled)}
+                  className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-tactical-muted hover:text-tactical-khaki transition"
+                  title={soundEnabled ? t.soundOn : t.soundOff}
+                >
+                  {soundEnabled ? <Volume2 className="w-4 h-4 text-amber-400" /> : <VolumeX className="w-4 h-4" />}
+                </button>
+                <button
+                  onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+                  className="px-2.5 py-1 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-xs font-mono text-tactical-brightOlive transition flex items-center gap-1"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{t.langToggle}</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* MAIN CONTAINER */}
+          <main className="max-w-7xl mx-auto w-full px-4 py-6 flex-1 flex flex-col gap-6">
+
+            {/* TAB 1: DAILY OPERATION LOG */}
+            {activeTab === "daily" && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                {/* LEFT: MISSION OBJECTIVES CHECKLIST */}
+                <div className="lg:col-span-2 flex flex-col gap-4">
+                  {/* CYCLE PLAN STATUS BAR */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-mono px-2.5 py-0.5 rounded border font-bold ${currentPlan.badgeColor}`}>
+                          {t[currentPlan.nameKey]}
+                        </span>
+                        <span className="text-xs text-tactical-muted font-mono">{currentDateKey}</span>
+                        {currentDateKey === formatDateKey(todayDate) && (
+                          <span className="text-[10px] font-bold text-amber-400 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">
+                            {t.today}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm text-slate-300 mt-1 font-mono">
+                        {t[currentPlan.descKey]}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                      <button
+                        onClick={() => openInspectorForDate(currentDateKey)}
+                        className="px-3 py-1.5 rounded bg-amber-500/10 border border-amber-500/50 text-amber-400 hover:bg-amber-500/20 text-xs font-bold font-mono flex items-center gap-1.5 transition"
+                      >
+                        <Footprints className="w-4 h-4 text-amber-400" />
+                        <span>{t.inspectDate}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* PROGRESS GAUGE */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border">
+                    <div className="flex items-center justify-between text-xs font-mono mb-2">
+                      <span className="text-tactical-muted uppercase font-bold tracking-wider">{t.completionRatio}</span>
+                      <span className="text-amber-400 font-extrabold text-sm">{todayCompletedCount} / {todayTotalCount} ({todayRatio}%)</span>
+                    </div>
+                    <div className="h-3 w-full bg-tactical-bg rounded-full overflow-hidden border border-tactical-border p-0.5">
+                      <div
+                        className="h-full bg-gradient-to-r from-tactical-olive via-amber-500 to-amber-400 rounded-full transition-all duration-500"
+                        style={{ width: `${todayRatio}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  {/* OBJECTIVES LIST */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono text-tactical-muted px-1">
+                      <span className="uppercase tracking-widest font-bold">5 STANDING OPERATIONAL OBJECTIVES</span>
+                      <span>TAP TO EXECUTE / LOG FOOTSTEP</span>
+                    </div>
+
+                    {currentPlan.objectives.map((obj, idx) => {
+                      const IconComponent = obj.icon;
+                      const isDone = !!todayLog.items[obj.id];
+                      const titleText = t[obj.titleKey];
+
+                      return (
+                        <div
+                          key={obj.id}
+                          onClick={() => toggleObjective(currentDateKey, obj.id, titleText)}
+                          className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 ${
+                            isDone
+                              ? 'bg-tactical-olive/15 border-tactical-olive/60 shadow-inner'
+                              : 'bg-tactical-card border-tactical-border hover:border-tactical-borderBright hover:bg-tactical-card/80'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`p-2.5 rounded-lg border ${isDone ? 'bg-tactical-brightOlive/20 border-tactical-brightOlive text-tactical-brightOlive' : 'bg-tactical-bg border-tactical-border text-tactical-muted'}`}>
+                              <IconComponent className="w-5 h-5" />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-mono text-tactical-khaki font-bold">0{idx + 1}.</span>
+                                <h3 className={`font-semibold text-sm sm:text-base ${isDone ? 'text-amber-300 line-through decoration-amber-500/50' : 'text-slate-100'}`}>
+                                  {titleText}
+                                </h3>
+                              </div>
+                              <span className="text-[11px] font-mono text-tactical-muted block mt-0.5">
+                                {isDone ? `${t.completed} · 👣 Step Recorded` : t.pending}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${isDone ? 'border-amber-400 bg-amber-400 text-black' : 'border-tactical-border text-transparent'}`}>
+                            <Check className="w-4 h-4 stroke-[3]" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* QUICK FOOTSTEP RECENT TIMELINE */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Footprints className="w-4 h-4 text-amber-400" />
+                        <h4 className="font-mono text-xs font-bold tracking-wider text-amber-400 uppercase">{t.footstepTitle}</h4>
+                      </div>
+                      <span className="text-[10px] font-mono text-tactical-muted">{todayLog.footsteps?.length || 0} STEPS TODAY</span>
+                    </div>
+
+                    {!todayLog.footsteps || todayLog.footsteps.length === 0 ? (
+                      <p className="text-xs text-tactical-muted font-mono italic text-center py-3">
+                        {t.noFootsteps}
+                      </p>
+                    ) : (
+                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        {todayLog.footsteps.slice(0, 6).map((fs) => (
+                          <div key={fs.id} className="text-xs font-mono p-2 rounded bg-tactical-bg border border-tactical-border/60 flex items-center justify-between gap-2">
+                            <span className="text-tactical-khaki font-bold">{fs.timestamp}</span>
+                            <span className="text-slate-300 truncate flex-1">{fs.text}</span>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded ${fs.type === 'check' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                              {fs.type}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: TIMER & DEBRIEF NOTES */}
+                <div className="flex flex-col gap-4">
+                  {/* REST TIMER TOOL */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-amber-400" />
+                        <h3 className="font-mono text-xs font-bold text-amber-400 tracking-wider">{t.timerTitle}</h3>
+                      </div>
+                      <button
+                        onClick={() => { setTimerSec(0); setTimerRunning(false); }}
+                        className="p-1 text-tactical-muted hover:text-white transition"
+                        title="Reset Timer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="text-center py-2 bg-tactical-bg rounded-lg border border-tactical-border font-mono text-3xl font-extrabold text-amber-400 tracking-widest">
+                      {formatTime(timerSec)}
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 text-xs font-mono">
+                      {[30, 60, 90, 120].map(s => (
+                        <button
+                          key={s}
+                          onClick={() => { setTimerSec(s); setTimerRunning(true); playBeep("click", soundEnabled); }}
+                          className="py-1.5 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-slate-300 font-bold transition"
+                        >
+                          {s}s
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => { setTimerRunning(!timerRunning); playBeep("click", soundEnabled); }}
+                        className={`w-full py-2 rounded font-mono font-bold text-xs flex items-center justify-center gap-2 transition ${
+                          timerRunning ? 'bg-amber-500 text-black' : 'bg-tactical-olive text-white hover:bg-tactical-olive/80'
+                        }`}
+                      >
+                        {timerRunning ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                        <span>{timerRunning ? "PAUSE COUNTER" : "START COUNTER"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* TODAY NOTES & DEBRIEF */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border flex-1 flex flex-col gap-2">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-400">
+                      <FileText className="w-4 h-4" />
+                      <span>{t.notesTitle}</span>
+                    </div>
+                    <textarea
+                      value={todayLog.notes || ""}
+                      onChange={(e) => setDateNotes(currentDateKey, e.target.value)}
+                      placeholder={t.notesPlaceholder}
+                      className="w-full flex-1 min-h-[160px] p-3 rounded-lg bg-tactical-bg border border-tactical-border focus:border-tactical-khaki text-xs font-mono text-slate-200 outline-none resize-none"
+                    ></textarea>
+                    <span className="text-[10px] text-tactical-muted font-mono text-right">Auto-saved to Cloud & Local Storage</span>
+                  </div>
+
+                  {/* DATA BACKUP & EXPORT */}
+                  <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border flex flex-col gap-2">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold text-tactical-brightOlive">
+                      <Settings className="w-4 h-4" />
+                      <span>DATA VERIFICATION & BACKUP</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                      <button
+                        onClick={exportJson}
+                        className="py-2 px-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-tactical-khaki flex items-center justify-center gap-1.5 transition font-bold"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>EXPORT</span>
+                      </button>
+                      <label className="py-2 px-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-tactical-brightOlive flex items-center justify-center gap-1.5 cursor-pointer transition font-bold">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>IMPORT</span>
+                        <input type="file" accept=".json" onChange={importJson} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB 2: TACTICAL CALENDAR & DEEP LOG INSPECTOR */}
+            {activeTab === "calendar" && (
+              <div className="flex flex-col gap-6">
+                {/* CALENDAR HEADER CONTROLS */}
+                <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <CalendarIcon className="w-6 h-6 text-amber-400" />
+                    <div>
+                      <h2 className="font-extrabold text-lg text-amber-400 font-mono tracking-wider uppercase">
+                        {calendarMonth.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' })}
+                      </h2>
+                      <p className="text-xs text-tactical-muted font-mono">
+                        Select any date cell to deeply inspect logs, footprints & completion status
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const d = new Date(calendarMonth);
+                        d.setMonth(d.getMonth() - 1);
+                        setCalendarMonth(d);
+                        playBeep("click", soundEnabled);
+                      }}
+                      className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-slate-300 hover:text-white transition"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setCalendarMonth(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
+                        playBeep("click", soundEnabled);
+                      }}
+                      className="px-3 py-1.5 rounded bg-tactical-olive text-white font-mono text-xs font-bold transition"
+                    >
+                      {t.today}
+                    </button>
+                    <button
+                      onClick={() => {
+                        const d = new Date(calendarMonth);
+                        d.setMonth(d.getMonth() + 1);
+                        setCalendarMonth(d);
+                        playBeep("click", soundEnabled);
+                      }}
+                      className="p-2 rounded bg-tactical-bg border border-tactical-border hover:border-tactical-khaki text-slate-300 hover:text-white transition"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* MONTHLY GRID */}
+                <div className="p-4 rounded-xl bg-tactical-card border border-tactical-border">
+                  {/* DAYS OF WEEK HEADER */}
+                  <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-mono font-bold text-tactical-khaki border-b border-tactical-border pb-2">
+                    {[t.daysMon, t.daysTue, t.daysWed, t.daysThu, t.daysFri, t.daysSat, t.daysSun].map((dayName, idx) => (
+                      <div key={idx} className="py-1">{dayName}</div>
+                    ))}
+                  </div>
+
+                  {/* DAYS GRID CALCULATION */}
+                  {(() => {
+                    const year = calendarMonth.getFullYear();
+                    const month = calendarMonth.getMonth();
+                    const firstDayInstance = new Date(year, month, 1);
+                    const lastDayInstance = new Date(year, month + 1, 0);
+                    
+                    let firstDayIndex = (firstDayInstance.getDay() + 6) % 7; // Mon = 0
+                    const totalDaysInMonth = lastDayInstance.getDate();
+
+                    const dayCells = [];
+
+                    // Blank leading padding
+                    for (let i = 0; i < firstDayIndex; i++) {
+                      dayCells.push(<div key={`blank-${i}`} className="h-28 rounded-lg bg-tactical-bg/40 border border-transparent"></div>);
+                    }
+
+                    // Actual Days
+                    for (let d = 1; d <= totalDaysInMonth; d++) {
+                      const dateObj = new Date(year, month, d);
+                      const dateKey = formatDateKey(dateObj);
+                      const isToday = dateKey === formatDateKey(todayDate);
+                      const log = getLogForDate(dateKey);
+                      const plan = BASE_PLANS[log.planId] || BASE_PLANS.A;
+
+                      const completedCount = Object.values(log.items || {}).filter(Boolean).length;
+                      const totalCount = plan.objectives.length;
+                      const percent = Math.round((completedCount / totalCount) * 100) || 0;
+                      const hasFootsteps = log.footsteps && log.footsteps.length > 0;
+                      const hasNotes = log.notes && log.notes.trim().length > 0;
+
+                      dayCells.push(
+                        <div
+                          key={dateKey}
+                          onClick={() => openInspectorForDate(dateKey)}
+                          className={`h-28 p-2 rounded-xl border flex flex-col justify-between cursor-pointer transition-all duration-200 group relative ${
+                            isToday
+                              ? 'bg-tactical-khaki/10 border-tactical-khaki ring-1 ring-tactical-khaki'
+                              : percent === 100
+                              ? 'bg-emerald-950/20 border-emerald-500/40 hover:border-emerald-400'
+                              : 'bg-tactical-bg border-tactical-border hover:border-tactical-borderBright hover:bg-tactical-card'
+                          }`}
+                        >
+                          {/* TOP BAR */}
+                          <div className="flex items-center justify-between font-mono">
+                            <span className={`text-sm font-extrabold ${isToday ? 'text-amber-400 font-black' : 'text-slate-200'}`}>
+                              {d}
+                            </span>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${plan.badgeColor}`}>
+                              PLAN {plan.code}
+                            </span>
+                          </div>
+
+                          {/* MIDDLE INDICATORS */}
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px] font-mono">
+                              <span className="text-tactical-muted">Log:</span>
+                              <span className={`font-bold ${percent === 100 ? 'text-emerald-400' : percent > 0 ? 'text-amber-400' : 'text-slate-500'}`}>
+                                {completedCount}/{totalCount}
+                              </span>
+                            </div>
+
+                            {/* MINI PROGRESS BAR */}
+                            <div className="h-1.5 w-full bg-tactical-bg rounded-full overflow-hidden border border-tactical-border">
+                              <div
+                                className={`h-full transition-all duration-300 ${percent === 100 ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                                style={{ width: `${percent}%` }}
+                              ></div>
+                            </div>
+                          </div>
+
+                          {/* FOOTER BADGES */}
+                          <div className="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-tactical-border/40">
+                            <div className="flex items-center gap-1 text-amber-400">
+                              {hasFootsteps && (
+                                <span className="flex items-center gap-0.5" title={`${log.footsteps.length} Footsteps recorded`}>
+                                  <Footprints className="w-3 h-3 text-amber-400" />
+                                  <span>{log.footsteps.length}</span>
+                                </span>
+                              )}
+                              {hasNotes && (
+                                <FileText className="w-3 h-3 text-tactical-brightOlive" title="Has daily notes" />
+                              )}
+                            </div>
+                            <span className="text-[9px] text-tactical-muted opacity-0 group-hover:opacity-100 transition">
+                              INSPECT →
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="grid grid-cols-7 gap-2">
+                        {dayCells}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: STATS & CYCLE ANALYTICS */}
+            {activeTab === "stats" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="p-5 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-amber-400 font-mono text-xs font-bold uppercase">
+                    <Award className="w-5 h-5" />
+                    <span>TOTAL LOGGED DAYS</span>
+                  </div>
+                  <div className="text-4xl font-extrabold font-mono text-white mt-1">
+                    {Object.keys(logsMap).length}
+                  </div>
+                  <p className="text-xs text-tactical-muted font-mono">
+                    Total calendar entries saved in database
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold uppercase">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>100% COMPLETE OPERATIONS</span>
+                  </div>
+                  <div className="text-4xl font-extrabold font-mono text-emerald-400 mt-1">
+                    {Object.values(logsMap).filter(l => {
+                      const p = BASE_PLANS[l.planId] || BASE_PLANS.A;
+                      const done = Object.values(l.items || {}).filter(Boolean).length;
+                      return done === p.objectives.length;
+                    }).length}
+                  </div>
+                  <p className="text-xs text-tactical-muted font-mono">
+                    Days where all 5 objectives were accomplished
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl bg-tactical-card border border-tactical-border military-corner flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs font-bold uppercase">
+                    <Footprints className="w-5 h-5" />
+                    <span>FOOTSTEPS TIMESTAMPED</span>
+                  </div>
+                  <div className="text-4xl font-extrabold font-mono text-cyan-400 mt-1">
+                    {Object.values(logsMap).reduce((acc, l) => acc + (l.footsteps?.length || 0), 0)}
+                  </div>
+                  <p className="text-xs text-tactical-muted font-mono">
+                    Verified footstep events across all history
+                  </p>
+                </div>
+              </div>
+            )}
+
+          </main>
+
+          {/* DEEP DATE LOG INSPECTOR MODAL */}
+          {inspectModalOpen && inspectingDateKey && (() => {
+            const dateObj = new Date(inspectingDateKey);
+            const log = getLogForDate(inspectingDateKey);
+            const plan = BASE_PLANS[log.planId] || BASE_PLANS.A;
+            const completedCount = Object.values(log.items || {}).filter(Boolean).length;
+            const totalCount = plan.objectives.length;
+            const percent = Math.round((completedCount / totalCount) * 100) || 0;
+
+            return (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+                <div className="bg-tactical-card border-2 border-tactical-khaki rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl military-corner overflow-hidden">
+                  
+                  {/* MODAL HEADER */}
+                  <div className="p-4 border-b border-tactical-border bg-tactical-bg flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-400">
+                        <Footprints className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="font-mono text-lg sm:text-xl font-extrabold text-amber-400 tracking-wider">
+                            INSPECTING LOG: {inspectingDateKey}
+                          </h2>
+                          <span className={`text-xs font-mono px-2 py-0.5 rounded border font-bold ${plan.badgeColor}`}>
+                            PLAN {plan.code}
+                          </span>
+                        </div>
+                        <p className="text-xs text-tactical-muted font-mono">
+                          {dateObj.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => setInspectModalOpen(false)}
+                      className="p-2 rounded bg-tactical-card border border-tactical-border hover:border-tactical-khaki text-slate-300 hover:text-white transition"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* MODAL BODY (SCROLLABLE) */}
+                  <div className="p-5 overflow-y-auto space-y-6 flex-1">
+
+                    {/* OVERRIDE PLAN ROTATION */}
+                    <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-mono text-tactical-muted uppercase font-bold">{t.selectPlan}</span>
+                        <p className="text-sm font-semibold text-slate-200">{t[plan.nameKey]}</p>
+                      </div>
+                      <div className="flex items-center gap-1 font-mono text-xs">
+                        {["A", "B", "C", "D"].map(pCode => (
+                          <button
+                            key={pCode}
+                            onClick={() => setDatePlan(inspectingDateKey, pCode)}
+                            className={`px-3 py-1.5 rounded border font-bold transition ${
+                              log.planId === pCode 
+                                ? 'bg-amber-400 text-black border-amber-400 shadow' 
+                                : 'bg-tactical-card text-slate-400 border-tactical-border hover:border-slate-400'
+                            }`}
+                          >
+                            PLAN {pCode}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* OBJECTIVES VERIFICATION LIST */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-xs font-mono text-tactical-muted">
+                        <span className="uppercase font-bold tracking-wider">OBJECTIVES CHECKLIST ({completedCount}/{totalCount})</span>
+                        <span className="text-amber-400 font-extrabold">{percent}% DONE</span>
+                      </div>
+
+                      {plan.objectives.map((obj, idx) => {
+                        const IconComp = obj.icon;
+                        const isDone = !!log.items[obj.id];
+                        const titleText = t[obj.titleKey];
+
+                        return (
+                          <div
+                            key={obj.id}
+                            onClick={() => toggleObjective(inspectingDateKey, obj.id, titleText)}
+                            className={`p-3.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
+                              isDone ? 'bg-tactical-olive/20 border-tactical-olive text-slate-100' : 'bg-tactical-bg border-tactical-border text-slate-300 hover:border-tactical-borderBright'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <IconComp className={`w-5 h-5 ${isDone ? 'text-amber-400' : 'text-tactical-muted'}`} />
+                              <span className="text-sm font-semibold">{titleText}</span>
+                            </div>
+                            <div className={`w-6 h-6 rounded flex items-center justify-center border ${isDone ? 'bg-amber-400 border-amber-400 text-black' : 'border-tactical-border'}`}>
+                              {isDone && <Check className="w-4 h-4 stroke-[3]" />}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* FOOTSTEPS TIMELINE LOG */}
+                    <div className="p-4 rounded-xl bg-tactical-bg border border-tactical-border space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Footprints className="w-4 h-4 text-amber-400" />
+                          <h3 className="font-mono text-xs font-bold text-amber-400 uppercase tracking-wider">{t.footstepTitle}</h3>
+                        </div>
+                        {log.footsteps && log.footsteps.length > 0 && (
+                          <button
+                            onClick={() => clearFootsteps(inspectingDateKey)}
+                            className="text-[10px] font-mono text-red-400 hover:underline flex items-center gap-1"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>CLEAR LOGS</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {!log.footsteps || log.footsteps.length === 0 ? (
+                        <p className="text-xs text-tactical-muted font-mono italic py-2 text-center">
+                          {t.noFootsteps}
+                        </p>
+                      ) : (
+                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                          {log.footsteps.map((fs) => (
+                            <div key={fs.id} className="text-xs font-mono p-2.5 rounded bg-tactical-card border border-tactical-border flex items-center justify-between gap-3">
+                              <span className="text-amber-400 font-bold tracking-wider">{fs.timestamp}</span>
+                              <span className="text-slate-200 flex-1">{fs.text}</span>
+                              <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${fs.type === 'check' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                                {fs.type}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* DAILY DEBRIEF NOTES */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-400">
+                        <FileText className="w-4 h-4" />
+                        <span>{t.notesTitle}</span>
+                      </div>
+                      <textarea
+                        value={log.notes || ""}
+                        onChange={(e) => setDateNotes(inspectingDateKey, e.target.value)}
+                        placeholder={t.notesPlaceholder}
+                        className="w-full h-28 p-3 rounded-xl bg-tactical-bg border border-tactical-border focus:border-tactical-khaki text-xs font-mono text-slate-100 outline-none resize-none"
+                      ></textarea>
+                    </div>
+
+                  </div>
+
+                  {/* MODAL FOOTER */}
+                  <div className="p-4 border-t border-tactical-border bg-tactical-bg flex items-center justify-end">
+                    <button
+                      onClick={() => setInspectModalOpen(false)}
+                      className="px-5 py-2 rounded-lg bg-tactical-khaki text-black font-mono text-xs font-extrabold hover:bg-amber-300 transition"
+                    >
+                      {t.close}
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            );
+          })()}
+
+        </div>
+      );
+    }
+
+    createRoot(document.getElementById("root")).render(<MajorApp />);
+  </script>
 </body>
 </html>
