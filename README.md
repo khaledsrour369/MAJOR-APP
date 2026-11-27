@@ -1,64 +1,77 @@
 # MAJOR — Daily Mission Log
 
-A personal training tracker for you and your friends. Each day you run one of
-three plans — **MAJOR A**, **MAJOR B**, or **MAJOR C** — and complete the same
-5 objectives:
+A personal training tracker for you and your friends. It runs a **4-day cycle**,
+and every day has **5 objectives** to complete:
+
+| Day | Plan | Focus |
+|-----|------|-------|
+| 1 | **MAJOR A** | Push — chest, shoulders, triceps |
+| 2 | **MAJOR B** | Pull — back, biceps, rear delts |
+| 3 | **MAJOR C** | Legs — squats, RDLs, lunges, leg curls |
+| 4 | **REST (D)** | Rest & Sauna — recovery day |
+
+### Objectives on training days (A / B / C)
+
+| Code | Meaning | Time |
+|------|---------|------|
+| MA | Martial Arts | 10-15 min |
+| SW | Side Weapon Training | 10-15 min |
+| WL | Weight Lifting | 45-60 min |
+| BF | Body Function / Body Flow Training | 15-20 min |
+| MF | Mindfulness & Meditation | 20-25 min |
+
+### Objectives on the rest day (D)
 
 | Code | Meaning |
 |------|---------|
-| BF | Body Function Training (yoga / mobility) |
-| WL | Weight Lifting |
-| MA | Martial Arts |
-| SW | Side Weapon Training |
-| MF | Mindfulness & Meditation |
+| PR | Passive Rest |
+| SA | Sauna Session (20-30 min, 80-90°C) |
+| HN | Hydration & Nutrition Focus |
+| LY | Light Yoga / Mobility |
+| MI | Mindfulness and Mental Imagery |
 
 ## Files in this project
 
 ```
 MAJOR-APP/
-├── index.html   ← page structure
-├── style.css    ← tactical "dossier" look and feel
-├── script.js    ← all the logic (plans, streak, saving)
-└── README.md    ← this file
+├── index.html               ← page structure
+├── style.css                ← tactical "dossier" look and feel (+ mobile/touch rules)
+├── script.js                ← all the logic (plans, streak, saving, Arabic text)
+├── service-worker.js        ← offline support
+├── manifest.webmanifest     ← makes it installable on a phone
+├── icon.svg                 ← app icon (browser tab / header)
+├── icon-192.png             ← Android install icon
+├── icon-512.png             ← Android install icon (large)
+├── icon-maskable-512.png    ← Android adaptive icon
+├── apple-touch-icon.png     ← iPhone home-screen icon
+└── README.md                ← this file
 ```
 
-## How to add it to your VS Code workspace
+> Upload the individual files to GitHub — do **not** upload the `.zip`.
 
-1. In VS Code, right-click your **PROGRAMING** folder in the Explorer panel.
-2. Choose **New Folder**, name it `MAJOR-APP`.
-3. Copy these four files (`index.html`, `style.css`, `script.js`, `README.md`)
-   into that folder.
-4. Click `index.html`, then use the **Go Live** button (bottom-right, if you
-   have the Live Server extension) — or just double-click `index.html` to
-   open it in your browser.
+## How it works
 
-## How it works right now
+- The app suggests a rotation automatically (A → B → C → REST → A → …), and you
+  can tap A / B / C / REST to override it.
+- Tap a mission to expand it, tick off each item, and the mission is stamped
+  **COMPLETE** when every item is done.
+- The **Streak** counter counts consecutive days where all 5 missions were finished.
+- Everything is saved in your browser (`localStorage`) — no backend or account.
+  Data is per device/browser.
+- The **AR / EN** button switches the whole app between Arabic and English.
 
-- Every day, the app suggests a rotation (A → B → C → A → …) automatically,
-  but you can tap **MAJOR A / B / C** to override it manually.
-- Each of the 5 missions has an editable description — click directly on the
-  grey italic text under a mission's name to type in your real plan details
-  (e.g. what specific yoga poses, lifts, or drills that day covers).
-- Checking off a mission stamps it **COMPLETE**.
-- The **Streak** counter in the header counts consecutive days where all 5
-  missions were finished.
-- Everything is saved automatically in your browser (`localStorage`) — no
-  backend or account needed. Note: this means data is per-browser/device;
-  it won't sync between your phone and laptop, or between you and friends,
-  unless you add that later.
+## Changing the plans later
 
-## Adding your real mission details
+1. Open `script.js` and edit `DEFAULT_PLANS` near the top.
+2. Add an Arabic line for every new English string in `AR_TEXT` (just below it).
+3. Change `DATA_VERSION` (e.g. `"2026-12-01-001"`) so existing devices pick up the new plans.
+4. Change `CACHE_NAME` in `service-worker.js` (e.g. `major-app-v8`) and the
+   `?v=` number in `index.html`'s service-worker line.
+5. Commit and push to GitHub.
 
-Open `script.js` and look for `DEFAULT_PLANS` near the top. You can either:
-- Type your details directly in the running app (easiest — they'll persist
-  in your browser), **or**
-- Pre-fill the `detail: ""` fields in `DEFAULT_PLANS` with your actual plan
-  content, so anyone opening the app for the first time already sees it.
+## Publishing on GitHub Pages
 
-## Possible next steps (for later, not required now)
-
-- Publish it the same way you did with CREDMORT — push to GitHub, enable
-  GitHub Pages, and share the link with friends.
-- If you want everyone's progress to sync in one shared place (instead of
-  each person's own browser), that would need a small backend/database —
-  just say the word when you're ready and we can add that.
+1. Put all the files above in the root of your GitHub repository.
+2. Repo **Settings → Pages → Build and deployment**: Source = *Deploy from a branch*,
+   Branch = `main`, folder = `/ (root)`.
+3. Wait about a minute, then open `https://<your-username>.github.io/<repo-name>/`.
