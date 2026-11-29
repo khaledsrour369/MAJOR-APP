@@ -1,9 +1,7 @@
-const CACHE_NAME = "major-app-v7";
+const CACHE_NAME = "major-app-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css",
-  "./script.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",

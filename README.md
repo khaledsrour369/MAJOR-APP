@@ -1,77 +1,54 @@
-# MAJOR — Daily Mission Log
+# MAJOR — Tactical Daily Mission Log
 
-A personal training tracker for you and your friends. It runs a **4-day cycle**,
-and every day has **5 objectives** to complete:
+A personal training tracker. It runs a **4-day protocol** (A → B → C → D, then repeats),
+with 5 objectives per day, a tactical calendar with day-by-day logs, body-fat calculator,
+analytics & streaks, a rest timer, a dark synth background track (play button under the logo), and an English / Arabic switch.
+Everything is saved in your browser (`localStorage`); use the JSON export/import buttons to back up or move data.
 
-| Day | Plan | Focus |
-|-----|------|-------|
-| 1 | **MAJOR A** | Push — chest, shoulders, triceps |
-| 2 | **MAJOR B** | Pull — back, biceps, rear delts |
-| 3 | **MAJOR C** | Legs — squats, RDLs, lunges, leg curls |
-| 4 | **REST (D)** | Rest & Sauna — recovery day |
+## The 4-day protocol
 
-### Objectives on training days (A / B / C)
+| Day | Plan | Focus | Weight lifting |
+|-----|------|-------|----------------|
+| 1 | **A — Push** | Chest / Shoulders / Triceps | Bench Press 4x8 (Heavy) · Overhead Press 4x10 · Incline Dumbbell Press 3x12 · Tricep Pushdowns 3x15 |
+| 2 | **B — Pull** | Back / Biceps / Rear Delts | Barbell Rows 4x8 · Pull-ups 4x Failure (Weighted/Unweighted) · Dumbbell Rows 3x10 · Bicep Curls 3x12 |
+| 3 | **C — Legs** | Squats / RDLs / Lunges / Leg Curls | Barbell Squats 4x8 · Romanian Deadlifts 4x Failure (Heavy/Controlled) · Lunges with Dumbbells 3x10 (per leg) · Leg Curls (or glute bridges) 3x12 |
+| 4 | **D — Rest & Sauna** | Recovery | No lifting |
 
-| Code | Meaning | Time |
-|------|---------|------|
-| MA | Martial Arts | 10-15 min |
-| SW | Side Weapon Training | 10-15 min |
-| WL | Weight Lifting | 45-60 min |
-| BF | Body Function / Body Flow Training | 15-20 min |
-| MF | Mindfulness & Meditation | 20-25 min |
+**Days A / B / C** — 1) Martial Arts (10-15 min) · 2) Side Weapon Training (10-15 min) · 3) Weight Lifting (45-60 min) ·
+4) Body Function Training (15-20 min) · 5) Mindfulness & Meditation (20-25 min).
 
-### Objectives on the rest day (D)
+**Day D** — 1) Passive Rest · 2) Sauna Session (20-30 min, 80-90°C) · 3) Hydration & Nutrition Focus ·
+4) Light Yoga/Mobility · 5) Mindfulness and Mental Imagery.
 
-| Code | Meaning |
-|------|---------|
-| PR | Passive Rest |
-| SA | Sauna Session (20-30 min, 80-90°C) |
-| HN | Hydration & Nutrition Focus |
-| LY | Light Yoga / Mobility |
-| MI | Mindfulness and Mental Imagery |
+The full per-day details (every drill, set and rep) are in `BASE_PLANS` inside `index.html`.
 
-## Files in this project
+## Files
 
 ```
 MAJOR-APP/
-├── index.html               ← page structure
-├── style.css                ← tactical "dossier" look and feel (+ mobile/touch rules)
-├── script.js                ← all the logic (plans, streak, saving, Arabic text)
+├── index.html               ← the whole app (interface, plans, calendar, calculators)
 ├── service-worker.js        ← offline support
 ├── manifest.webmanifest     ← makes it installable on a phone
-├── icon.svg                 ← app icon (browser tab / header)
-├── icon-192.png             ← Android install icon
-├── icon-512.png             ← Android install icon (large)
-├── icon-maskable-512.png    ← Android adaptive icon
-├── apple-touch-icon.png     ← iPhone home-screen icon
-└── README.md                ← this file
+├── icon.svg / icon-192.png / icon-512.png / icon-maskable-512.png / apple-touch-icon.png
+└── README.md
 ```
 
-> Upload the individual files to GitHub — do **not** upload the `.zip`.
+`script.js` and `style.css` are from an earlier version and are **not used** by this one; you can leave or delete them.
 
-## How it works
+## Music
 
-- The app suggests a rotation automatically (A → B → C → REST → A → …), and you
-  can tap A / B / C / REST to override it.
-- Tap a mission to expand it, tick off each item, and the mission is stamped
-  **COMPLETE** when every item is done.
-- The **Streak** counter counts consecutive days where all 5 missions were finished.
-- Everything is saved in your browser (`localStorage`) — no backend or account.
-  Data is per device/browser.
-- The **AR / EN** button switches the whole app between Arabic and English.
+The play button under the logo starts a dark synth loop (D minor, no drums) that is generated live in the browser,
+credited "made by Mr Human Supreme". To use a real recording instead, add an audio file named `dark-synth.mp3`
+next to `index.html` — the app detects it automatically and plays it (looped) instead of the built-in synth.
 
 ## Changing the plans later
 
-1. Open `script.js` and edit `DEFAULT_PLANS` near the top.
-2. Add an Arabic line for every new English string in `AR_TEXT` (just below it).
-3. Change `DATA_VERSION` (e.g. `"2026-12-01-001"`) so existing devices pick up the new plans.
-4. Change `CACHE_NAME` in `service-worker.js` (e.g. `major-app-v8`) and the
-   `?v=` number in `index.html`'s service-worker line.
-5. Commit and push to GitHub.
+1. Open `index.html` and edit `BASE_PLANS` (exercises, objectives and details per plan).
+2. Plan names and descriptions are in the `i18n` block near the top (English and Arabic).
+3. In `service-worker.js` change `CACHE_NAME` (e.g. `major-app-v10`) and the `?v=` number at the bottom of `index.html`.
+4. Commit and push to GitHub.
 
 ## Publishing on GitHub Pages
 
-1. Put all the files above in the root of your GitHub repository.
-2. Repo **Settings → Pages → Build and deployment**: Source = *Deploy from a branch*,
-   Branch = `main`, folder = `/ (root)`.
-3. Wait about a minute, then open `https://<your-username>.github.io/<repo-name>/`.
+Repo **Settings → Pages → Deploy from a branch → `main` → `/ (root)`**, then open
+`https://<your-username>.github.io/<repo-name>/`.
